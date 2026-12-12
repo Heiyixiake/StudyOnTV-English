@@ -62,20 +62,20 @@ jobs:
         run: |
           mkdir -p release-artifacts
           cp app/native/app/build/outputs/apk/tv/debug/app-tv-debug.apk \
-             release-artifacts/StudyOnTV-EN-TV-debug.apk
+             release-artifacts/QuizFirst-TV.apk
           cp app/native/app/build/outputs/apk/mobile/debug/app-mobile-debug.apk \
-             release-artifacts/StudyOnTV-EN-Mobile-debug.apk
+             release-artifacts/QuizFirst-Mobile.apk
           ls -lh release-artifacts
 
       - name: Publish APKs to Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: en-build
-          name: StudyOnTV English Edition (debug APKs)
+          name: QuizFirst (debug APKs)
           body: |
             English Edition — UI + questions + guidance all in English.
-            - StudyOnTV-EN-TV-debug.apk — for Android TV / TV box / projector
-            - StudyOnTV-EN-Mobile-debug.apk — for Android phone / tablet
+            - QuizFirst-TV.apk — for Android TV / TV box / projector
+            - QuizFirst-Mobile.apk — for Android phone / tablet
             Debug builds are unsigned-free and ready to install directly.
           files: release-artifacts/*.apk
           fail_on_unmatched_files: true
