@@ -1,0 +1,116 @@
+{
+  "name": "English Basics (Words + Grammar)",
+  "version": 1,
+  "items": [
+    {
+      "q": "Which word means the fruit 'apple'?",
+      "a": [
+        "apple",
+        "banana",
+        "orange",
+        "pear"
+      ],
+      "k": 0,
+      "tip": "An apple is a round fruit with red or green skin."
+    },
+    {
+      "q": "How do you express gratitude in English?",
+      "a": [
+        "Sorry",
+        "Thank you",
+        "Hello",
+        "Goodbye"
+      ],
+      "k": 1,
+      "tip": "'Thank you' is the standard way to show gratitude."
+    },
+    {
+      "q": "Which word means a place where you borrow and read books?",
+      "a": [
+        "lab",
+        "library",
+        "bookstore",
+        "school"
+      ],
+      "k": 1,
+      "tip": "A library is where you borrow books."
+    },
+    {
+      "q": "Which day comes right after Sunday?",
+      "a": [
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Friday"
+      ],
+      "k": 1,
+      "tip": "Monday is the first day of the working week."
+    },
+    {
+      "q": "Which sentence is grammatically correct?",
+      "a": [
+        "I like read books.",
+        "I likes reading books.",
+        "I like reading books.",
+        "I liking read books."
+      ],
+      "k": 2,
+      "tip": "Use the -ing form after 'like': 'I like reading books.'"
+    },
+    {
+      "q": "Fill in the blank: 'She ___ to school by bus.'",
+      "a": [
+        "go",
+        "goes",
+        "going",
+        "gone"
+      ],
+      "k": 1,
+      "tip": "Third-person singular verbs ending in -o take -es: 'goes'."
+    },
+    {
+      "q": "What is the plural form of 'cat'?",
+      "a": [
+        "cat",
+        "cates",
+        "cats",
+        "caties"
+      ],
+      "k": 2,
+      "tip": "Most nouns add -s to form the plural: 'cats'."
+    },
+    {
+      "q": "What is the opposite of 'big'?",
+      "a": [
+        "small",
+        "tall",
+        "long",
+        "fat"
+      ],
+      "k": 0,
+      "tip": "Big and small are opposites."
+    },
+    {
+      "q": "What does 'How old are you?' mean?",
+      "a": [
+        "What is your age?",
+        "Where are you from?",
+        "What is your name?",
+        "How are you?"
+      ],
+      "k": 0,
+      "tip": "It asks about a person's age."
+    },
+    {
+      "q": "Which word means the first meal of the day?",
+      "a": [
+        "lunch",
+        "dinner",
+        "breakfast",
+        "supper"
+      ],
+      "k": 2,
+      "tip": "Breakfast is eaten in the morning."
+    }
+  ]
+}

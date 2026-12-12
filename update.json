@@ -1,0 +1,17 @@
+{
+  "version": "0.6.8",
+  "versionCode": 76,
+  "force": false,
+  "notes": "English edition build.\n\n- UI locked to English on every device language (native UI, WebView study pages, LAN parent dashboard).\n- Built-in question bank rewritten in English.\n- All locale resources carry English content; the language selector offers English only.\n- Update source points at this repository, so the app is never pulled back to the upstream Chinese release.",
+  "publishedAt": "2026-12-12T00:00:00.000Z",
+  "assets": {
+    "tv": {
+      "name": "StudyOnTV-EN-TV-debug.apk",
+      "url": "https://github.com/Heiyixiake/StudyOnTV-English/releases/download/en-build/StudyOnTV-EN-TV-debug.apk"
+    },
+    "mobile": {
+      "name": "StudyOnTV-EN-Mobile-debug.apk",
+      "url": "https://github.com/Heiyixiake/StudyOnTV-English/releases/download/en-build/StudyOnTV-EN-Mobile-debug.apk"
+    }
+  }
+}

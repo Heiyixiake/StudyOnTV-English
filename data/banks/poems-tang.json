@@ -1,0 +1,116 @@
+{
+  "name": "English Poetry & Literature (Sample)",
+  "version": 1,
+  "items": [
+    {
+      "q": "Who wrote the play 'Romeo and Juliet'?",
+      "a": [
+        "William Shakespeare",
+        "Charles Dickens",
+        "John Milton",
+        "Alexander Pope"
+      ],
+      "k": 0,
+      "tip": "Romeo and Juliet is a tragedy by William Shakespeare."
+    },
+    {
+      "q": "Which poem begins with 'I wandered lonely as a cloud'?",
+      "a": [
+        "Daffodils",
+        "The Raven",
+        "Ode to a Nightingale",
+        "A Red, Red Rose"
+      ],
+      "k": 0,
+      "tip": "'Daffodils' was written by William Wordsworth."
+    },
+    {
+      "q": "Who wrote the poem 'The Raven'?",
+      "a": [
+        "Edgar Allan Poe",
+        "Walt Whitman",
+        "Emily Dickinson",
+        "Robert Frost"
+      ],
+      "k": 0,
+      "tip": "'The Raven' is a famous poem by Edgar Allan Poe."
+    },
+    {
+      "q": "Which poet wrote 'The Road Not Taken'?",
+      "a": [
+        "Robert Frost",
+        "T. S. Eliot",
+        "Pablo Neruda",
+        "William Blake"
+      ],
+      "k": 0,
+      "tip": "'The Road Not Taken' is one of Robert Frost's best-known poems."
+    },
+    {
+      "q": "What is a 'sonnet' in poetry?",
+      "a": [
+        "A 14-line poem",
+        "A 10-line poem",
+        "A type of novel",
+        "A kind of song"
+      ],
+      "k": 0,
+      "tip": "A sonnet is a poem of 14 lines, often with a specific rhyme scheme."
+    },
+    {
+      "q": "Who is known as the 'Bard of Avon'?",
+      "a": [
+        "William Shakespeare",
+        "Christopher Marlowe",
+        "Ben Jonson",
+        "Edmund Spenser"
+      ],
+      "k": 0,
+      "tip": "William Shakespeare is famously called the Bard of Avon."
+    },
+    {
+      "q": "Which of these is a famous epic poem?",
+      "a": [
+        "Paradise Lost",
+        "The Waste Land",
+        "Stopping by Woods",
+        "Annabel Lee"
+      ],
+      "k": 0,
+      "tip": "'Paradise Lost' is an epic poem by John Milton."
+    },
+    {
+      "q": "Who wrote 'Leaves of Grass'?",
+      "a": [
+        "Walt Whitman",
+        "Henry David Thoreau",
+        "Ralph Waldo Emerson",
+        "Mark Twain"
+      ],
+      "k": 0,
+      "tip": "'Leaves of Grass' is a poetry collection by Walt Whitman."
+    },
+    {
+      "q": "What literary device compares two things using 'like' or 'as'?",
+      "a": [
+        "Simile",
+        "Metaphor",
+        "Personification",
+        "Hyperbole"
+      ],
+      "k": 0,
+      "tip": "A simile uses 'like' or 'as' to make a comparison."
+    },
+    {
+      "q": "What literary device gives human qualities to non-human things?",
+      "a": [
+        "Personification",
+        "Simile",
+        "Metaphor",
+        "Irony"
+      ],
+      "k": 0,
+      "tip": "Personification attributes human traits to objects, animals, or ideas."
+    }
+  ]
+}

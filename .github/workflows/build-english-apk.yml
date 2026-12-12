@@ -1,0 +1,75 @@
+name: Build English APK (TV + Mobile)
+
+# Builds unsigned debug APKs (no signing secrets required) for both TV and
+# Mobile flavors and attaches them to the `en-build` release, so they can be
+# installed directly. Trigger manually from the Actions tab, or on any push
+# to `main`.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-english-apk
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: parent-ui/package-lock.json
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.14.3'
+
+      - name: Build parent UI (generates admin/, required by Android build)
+        working-directory: parent-ui
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build TV + Mobile Debug APKs
+        working-directory: app/native
+        run: gradle assembleTvDebug assembleMobileDebug --no-daemon
+
+      - name: Collect APKs
+        run: |
+          mkdir -p release-artifacts
+          cp app/native/app/build/outputs/apk/tv/debug/app-tv-debug.apk \
+             release-artifacts/StudyOnTV-EN-TV-debug.apk
+          cp app/native/app/build/outputs/apk/mobile/debug/app-mobile-debug.apk \
+             release-artifacts/StudyOnTV-EN-Mobile-debug.apk
+          ls -lh release-artifacts
+
+      - name: Publish APKs to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: en-build
+          name: StudyOnTV English Edition (debug APKs)
+          body: |
+            English Edition — UI + questions + guidance all in English.
+            - StudyOnTV-EN-TV-debug.apk — for Android TV / TV box / projector
+            - StudyOnTV-EN-Mobile-debug.apk — for Android phone / tablet
+            Debug builds are unsigned-free and ready to install directly.
+          files: release-artifacts/*.apk
+          fail_on_unmatched_files: true
