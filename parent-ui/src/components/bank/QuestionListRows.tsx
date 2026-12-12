@@ -99,8 +99,8 @@ export default function QuestionListRows(props: Props) {
                   <TableCell className="px-3 text-muted-foreground">{q.subject || '—'}</TableCell>
                   <TableCell className="px-3 text-muted-foreground">{q.level || '—'}</TableCell>
                   <TableCell className="px-3 text-muted-foreground">
-                    <span className="block max-w-24 truncate" title={q.bank || '默认题库'}>
-                      {q.bank || '默认题库'}
+                    <span className="block max-w-24 truncate" title={q.bank || 'Default bank'}>
+                      {q.bank || 'Default bank'}
                     </span>
                   </TableCell>
                   <TableCell className="px-3">
@@ -199,7 +199,7 @@ export default function QuestionListRows(props: Props) {
                 <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground/80">
                   {q.subject || t('bank.t318')}
                   {q.level ? ' · ' + q.level : ''}
-                  {' · ' + (q.bank || '默认题库')}
+                  {' · ' + (q.bank || 'Default bank')}
                 </span>
                 <div className="flex shrink-0 items-center gap-0.5">
                   {q.enabled === false && (

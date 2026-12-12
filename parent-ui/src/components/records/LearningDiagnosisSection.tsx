@@ -47,7 +47,7 @@ export default function LearningDiagnosisSection({
     queryFn: () =>
       api(
         `/api/questions?limit=30&offset=0${
-          detailSubject && detailSubject.subject !== '未分类'
+          detailSubject && detailSubject.subject !== 'Uncategorized'
             ? `&subject=${encodeURIComponent(detailSubject.subject)}`
             : ''
         }`,
@@ -321,9 +321,9 @@ export default function LearningDiagnosisSection({
                   setDetailSubject(null);
                   onSelectAiPreset({
                     fromWrongBook: target.wrong > 0,
-                    subject: target.subject === '未分类' ? '' : target.subject,
+                    subject: target.subject === 'Uncategorized' ? '' : target.subject,
                     topic: target.wrong > 0 ? '' : t('records.t047', { p1: target.subject }),
-                    bank: target.wrong > 0 ? t('records.t048', { p1: target.subject }) : '默认题库',
+                    bank: target.wrong > 0 ? t('records.t048', { p1: target.subject }) : 'Default bank',
                   });
                 }}
               >

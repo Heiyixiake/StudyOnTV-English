@@ -115,9 +115,9 @@ export default function CoverageCard({ sessionId }: { sessionId: number }) {
                   const bankCovered = Math.max(0, toNumber(bank.covered));
                   const bankPercent = clampPercent(bank.percent);
                   return (
-                    <div key={bank.name || '默认题库'} className="space-y-1">
+                    <div key={bank.name || 'Default bank'} className="space-y-1">
                       <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="truncate">{bank.name || '默认题库'}</span>
+                        <span className="truncate">{bank.name || 'Default bank'}</span>
                         <span className="shrink-0 tabular-nums text-muted-foreground">
                           {bankCovered} / {bankTotal}
                         </span>
@@ -149,7 +149,7 @@ export default function CoverageCard({ sessionId }: { sessionId: number }) {
                       <div className="min-w-0 flex-1">
                         <MathText text={item.q || t('records.t014')} className="truncate text-sm" />
                         <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
-                          {item.bank || '默认题库'}
+                          {item.bank || 'Default bank'}
                           {item.level ? ` · ${item.level}` : ''}
                           {item.subject ? ` · ${item.subject}` : ''} {t('bank.t165')} {toNumber(item.presented)} {t('bank.t166')}{' '}
                           {toNumber(item.answered)} {t('common.t010')}</p>

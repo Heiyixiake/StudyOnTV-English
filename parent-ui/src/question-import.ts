@@ -31,10 +31,10 @@ export type ImportIssue = { index: number; reason: string };
 export type BankImport = { items: any[]; issues: ImportIssue[]; total: number };
 
 function normalizeItem(item: any, numbering: 'zero' | 'one'): any {
-  if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error('不是一条题目对象');
+  if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error('Not a question object');
   const stem = stemOf(item);
-  if (!stem) throw new Error('缺少题干（可用字段：q / question / 题目 / 题干）');
-  if (stem.length > 5000) throw new Error('题干超过 5000 字');
+  if (!stem) throw new Error('Missing question text (accepted fields: q / question / 题目 / 题干)');
+  if (stem.length > 5000) throw new Error('Question text exceeds 5000 characters');
   const { options, optionImages } = optionsAndImagesOf(item);
   const ownAnswer = lookup(item, OWN_ANSWER_KEYS);
   const answer = ownAnswer !== undefined ? ownAnswer : lookup(item, ANSWER_KEYS);
@@ -48,12 +48,12 @@ function normalizeItem(item: any, numbering: 'zero' | 'one'): any {
   if (type === 'boolean') {
     // 本项目用 k 表示选项序号：0 = 正确，1 = 错误；外部题库多用「正确 / 对 / √」
     const correct = typeof answer === 'number' ? answer === 0 : boolOf(answer);
-    if (correct === null) throw new Error('判断题缺少正确答案（正确 / 错误）');
+    if (correct === null) throw new Error('True/false question is missing the correct answer (正确 / 错误)');
     out.a = ['正确', '错误'];
     out.k = correct ? 0 : 1;
   } else if (type === 'text') {
     const answers = answerTexts(answer);
-    if (!answers.length) throw new Error('填空题缺少答案');
+    if (!answers.length) throw new Error('Fill-in-the-blank question is missing the answer');
     out.answers = answers;
   } else if (type === 'subjective') {
     const model = cleanMultiline(lookup(item, ['modelAnswer', 'referenceAnswer', '参考答案', '标准答案', '答案']) ?? answer);
@@ -61,13 +61,13 @@ function normalizeItem(item: any, numbering: 'zero' | 'one'): any {
     const rubric = cleanMultiline(lookup(item, ['rubric', '评分标准', '评分规则']));
     if (rubric) out.rubric = rubric;
   } else {
-    if (options.length < 2) throw new Error('选择题至少需要 2 个选项');
-    if (options.length > 8) throw new Error(`选项有 ${options.length} 个，最多支持 8 个`);
-    if (options.some((o, i) => !o && !optionImages[i])) throw new Error('选项文字和配图不能同时为空');
+    if (options.length < 2) throw new Error('A multiple-choice question needs at least 2 options');
+    if (options.length > 8) throw new Error(`Got ${options.length} options; at most 8 are supported`);
+    if (options.some((o, i) => !o && !optionImages[i])) throw new Error('An option cannot have neither text nor an image');
     out.a = options;
     if (optionImages.length) out.optionImages = optionImages;
     const indices = parseSelection(answer, options, answerNumbering);
-    if (!indices.length) throw new Error('缺少正确答案，或答案与选项对不上（可用字段：k / correctIndices / answer / 答案）');
+    if (!indices.length) throw new Error('Missing correct answer, or the answer does not match any option (accepted fields: k / correctIndices / answer / 答案)');
     if (type === 'multiple') out.correctIndices = indices.sort((a, b) => a - b);
     else out.k = indices[0];
   }

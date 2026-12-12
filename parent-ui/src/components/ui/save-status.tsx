@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 
 export type SaveState = 'idle' | 'saving' | 'saved' | 'error' | 'pending'
 
-/** 轻量保存状态：12px，已保存用绿色 ✓，2 秒后淡出。 */
+/** 轻量保存状态：12px，Saved用绿色 ✓，2 秒后淡出。 */
 export function SaveStatus({
   state,
   className,
@@ -30,18 +30,18 @@ export function SaveStatus({
 
   if (state === 'saving') {
     Icon = LoaderCircle
-    label = '正在保存…'
+    label = 'Saving…'
     spin = true
   } else if (state === 'saved') {
     Icon = Check
-    label = '已保存'
+    label = 'Saved'
     color = 'text-emerald-600 dark:text-emerald-400'
   } else if (state === 'error') {
     Icon = AlertCircle
-    label = '保存失败'
+    label = 'Save failed'
     color = 'text-destructive'
   } else {
-    label = '等待保存'
+    label = 'Waiting to save'
   }
 
   return (

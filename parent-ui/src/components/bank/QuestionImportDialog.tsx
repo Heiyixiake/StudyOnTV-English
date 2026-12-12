@@ -24,7 +24,7 @@ export default function QuestionImportDialog({open,onOpenChange,meta,onImported}
  onImported:(message:string)=>void;
 }){
  const client=useQueryClient();
- const [importBank,setImportBank]=useState('默认题库');
+ const [importBank,setImportBank]=useState('Default bank');
  const [importSubject,setImportSubject]=useState('');
  const [importLevel,setImportLevel]=useState('');
  const [text,setText]=useState('');
@@ -86,7 +86,7 @@ export default function QuestionImportDialog({open,onOpenChange,meta,onImported}
     return toast.error(first?t('bank.t110', { p1: first.index, p2: first.reason }):t('bank.t259'));
    }
    pendingIssues.current=result.issues;
-   const bank=importBank.trim()||'默认题库',subject=importSubject.trim(),level=importLevel.trim();
+   const bank=importBank.trim()||'Default bank',subject=importSubject.trim(),level=importLevel.trim();
    importing.mutate(result.items.map((q:any)=>({...q,bank:q.bank||bank,subject:q.subject||subject,level:q.level||level})));
   }catch(error:any){toast.error(error.message||t('bank.t260'));}
  }
@@ -103,7 +103,7 @@ export default function QuestionImportDialog({open,onOpenChange,meta,onImported}
    </DialogHeader>
    <div className="min-h-0 overflow-y-auto px-5 py-4">
     <FieldGroup className="gap-4">
-     <Field label={t('bank.t263')}><Input value={importBank} onChange={e=>setImportBank(e.target.value)} placeholder="默认题库"/></Field>
+     <Field label={t('bank.t263')}><Input value={importBank} onChange={e=>setImportBank(e.target.value)} placeholder="Default bank"/></Field>
      <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Field label={t('bank.t264')}><Input list="bank-subjects" value={importSubject} onChange={e=>setImportSubject(e.target.value)} placeholder={t('bank.t206')}/></Field>
       <Field label={t('bank.t265')}><Input list="bank-levels" value={importLevel} onChange={e=>setImportLevel(e.target.value)} placeholder={t('bank.t207')}/></Field>

@@ -85,7 +85,7 @@ export default function WrongQuestionCard({
                   {item.level}
                 </Badge>
               )}
-              {item.bank && item.bank !== '默认题库' && (
+              {item.bank && item.bank !== 'Default bank' && (
                 <Badge variant="outline" className="text-[11px] text-muted-foreground">
                   {item.bank}
                 </Badge>

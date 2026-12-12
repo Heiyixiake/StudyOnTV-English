@@ -177,7 +177,7 @@ export default function QuestionBank({ sessionId, activeChild, answerRevision }:
             rubric: q.rubric || '',
             subject: q.subject || '',
             level: q.level || '',
-            bank: q.bank || '默认题库',
+            bank: q.bank || 'Default bank',
             image: q.image || '',
             images: questionImages(q),
             audio: q.audio || '',
@@ -188,7 +188,7 @@ export default function QuestionBank({ sessionId, activeChild, answerRevision }:
             language: q.language ?? 'zh-CN',
             enabled: copy ? true : q.enabled,
           }
-        // 新建时默认落到当前选中的题库，避免把题误放到「默认题库」
+        // 新建时默认落到当前选中的题库，避免把题误放到「Default bank」
         : { ...blank, bank: filter.bank === 'all' ? blank.bank : filter.bank },
     );
   }

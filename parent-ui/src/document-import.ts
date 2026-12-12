@@ -1,6 +1,6 @@
 export function parseQuestionText(text:string):any[]{
  const normalized=text.replace(/\r/g,'').replace(/^\uFEFF/,'').trim();
- if(!normalized)throw new Error('文档没有可提取的文字；扫描版 PDF 请先转为文字。');
+ if(!normalized)throw new Error('No extractable text in this document; for scanned PDFs, run OCR first.');
  const chunks=normalized.split(/\n(?=\s*(?:\d+[.、．)]|【\d+】)\s*)/).filter(Boolean);
  const questions:any[]=[];const failures:number[]=[];
  chunks.forEach((chunk,index)=>{
@@ -26,8 +26,8 @@ export function parseQuestionText(text:string):any[]{
   }else {q.type='text';q.answers=raw.split(/[|｜]/).map(s=>s.trim()).filter(Boolean);}
   if(!q.q){failures.push(index+1);return;}questions.push(q);
  });
- if(failures.length)throw new Error(`第 ${failures.slice(0,5).join('、')} 段无法识别。每题请用“1. 题干”、A./B. 选项、“答案：A”（多选 AB，填空直接写答案）、“解析：…”的格式。可编辑后重新解析。`);
- if(!questions.length)throw new Error('没有识别到题目，请检查文档格式。');
+ if(failures.length)throw new Error(`Could not parse section(s) ${failures.slice(0,5).join(', ')}. Format each question as "1. question", options as A./B., then "答案：A" (multiple choice AB, fill-in the answer directly) and "解析：…". Edit the text and parse again.`);
+ if(!questions.length)throw new Error('No questions found; check the document format.');
  return questions;
 }
 
@@ -37,7 +37,7 @@ export function readFileText(file:File):Promise<string>{
  return new Promise((resolve,reject)=>{
   const reader=new FileReader();
   reader.onload=()=>resolve(typeof reader.result==='string'?reader.result:'');
-  reader.onerror=()=>reject(new Error('文件读取失败，请重试'));
+  reader.onerror=()=>reject(new Error('Failed to read the file. Please try again'));
   reader.readAsText(file);
  });
 }
@@ -47,7 +47,7 @@ export function readFileArrayBuffer(file:File):Promise<ArrayBuffer>{
  return new Promise((resolve,reject)=>{
   const reader=new FileReader();
   reader.onload=()=>resolve(reader.result instanceof ArrayBuffer?reader.result:new ArrayBuffer(0));
-  reader.onerror=()=>reject(new Error('文件读取失败，请重试'));
+  reader.onerror=()=>reject(new Error('Failed to read the file. Please try again'));
   reader.readAsArrayBuffer(file);
  });
 }
@@ -55,7 +55,7 @@ export function readFileArrayBuffer(file:File):Promise<ArrayBuffer>{
 export async function extractDocument(file:File):Promise<string>{
  const extension=file.name.split('.').pop()?.toLowerCase();
  if(extension==='doc'){
-  throw new Error('暂不支持旧版 .doc 格式，请先在 Word / WPS 中另存为 .docx 或 PDF，或直接复制题目文字粘贴。');
+  throw new Error('Legacy .doc is not supported. Save it as .docx or PDF in Word / WPS first, or paste the question text directly.');
  }
  if(extension==='docx'){
   const mammoth=await import('mammoth/mammoth.browser');
@@ -68,7 +68,7 @@ export async function extractDocument(file:File):Promise<string>{
   pdf.GlobalWorkerOptions.workerSrc=worker.default;
   const document=await pdf.getDocument({data:new Uint8Array(await readFileArrayBuffer(file)),isEvalSupported:false}).promise;
   try{
-   if(document.numPages>150)throw new Error('文档超过 150 页，请拆分导入。');
+   if(document.numPages>150)throw new Error('The document exceeds 150 pages; please split it and import in parts.');
    const pages:string[]=[];
    for(let page=1;page<=document.numPages;page++){
     const content=await(await document.getPage(page)).getTextContent();

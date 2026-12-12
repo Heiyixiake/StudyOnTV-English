@@ -134,7 +134,7 @@ export default function QuestionFormDialog({ initial, meta, onClose, onSaved }: 
       tip: f.tip,
       subject: f.subject.trim(),
       level: f.level.trim(),
-      bank: f.bank.trim() || '默认题库',
+      bank: f.bank.trim() || 'Default bank',
       image: images[0] || '',
       images,
       audio: f.audio.trim(),
@@ -281,12 +281,12 @@ export default function QuestionFormDialog({ initial, meta, onClose, onSaved }: 
                       className="shrink-0"
                       onClick={() => {
                         setManualBank(false);
-                        if (!String(form.bank || '').trim()) field('bank', meta.banks[0] || '默认题库');
+                        if (!String(form.bank || '').trim()) field('bank', meta.banks[0] || 'Default bank');
                       }}
                     >{t('bank.t210')}</Button>
                   </div>
                 ) : (
-                  /* 用下拉而不是 datalist：datalist 会按当前值过滤，预填「默认题库」时其它题库会被藏起来 */
+                  /* 用下拉而不是 datalist：datalist 会按当前值过滤，预填「Default bank」时其它题库会被藏起来 */
                   <Select
                     value={form.bank || undefined}
                     onValueChange={value => {
