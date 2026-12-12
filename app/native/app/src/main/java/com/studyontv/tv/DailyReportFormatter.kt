@@ -37,7 +37,7 @@ internal object DailyReportFormatter {
         val children: List<ChildSnapshot>
     ) {
         val hasActivity: Boolean get() = children.any { it.answered > 0 || it.watchMinutes >= 0.5 || it.pendingReviews > 0 }
-        val title: String get() = "【学习日报】$date · $device"
+        val title: String get() = "[Study report] $date · $device"
     }
 
     fun detectChannel(rawUrl: String): String {
@@ -61,18 +61,18 @@ internal object DailyReportFormatter {
     /** 校验 Webhook 地址：公网必须 HTTPS，HTTP 仅限局域网/本机；EU 隐私版严格禁止公网地址。 */
     fun validateUrl(raw: String, localOnly: Boolean = LocalOnlyGuard.enabled): URL {
         val trimmed = raw.trim()
-        require(trimmed.isNotEmpty() && trimmed.length <= 2048) { "请填写有效的 Webhook 地址" }
+        require(trimmed.isNotEmpty() && trimmed.length <= 2048) { "Enter a valid webhook URL" }
         val url = try { URL(trimmed) } catch (_: Exception) {
             throw IllegalArgumentException("Webhook 地址格式不正确，请以 https:// 开头")
         }
         require(url.protocol in listOf("http", "https") && url.userInfo == null && url.ref == null && url.host.isNotEmpty()) {
-            "请填写不含用户名密码的 HTTP/HTTPS 地址"
+            "Use an HTTP/HTTPS URL without a username or password"
         }
         if (localOnly && !LocalOnlyGuard.isLocalUrl(trimmed)) {
-            throw IllegalArgumentException("仅本地隐私版（EU Local-Only）仅允许推送到本机或局域网内的 Webhook 服务")
+            throw IllegalArgumentException("EU Local-Only build: reports can only be pushed to a webhook on this device or the local network")
         }
         require(url.protocol == "https" || LocalOnlyGuard.isLocalHost(url.host)) {
-            "公网 Webhook 地址必须使用 HTTPS；HTTP 只允许局域网或本机地址"
+            "Public webhook URLs must use HTTPS. HTTP is only allowed for LAN or localhost addresses."
         }
         return url
     }
@@ -86,7 +86,7 @@ internal object DailyReportFormatter {
             val port = if (u.port > 0) ":${u.port}" else ""
             "${u.protocol}://${u.host}$port/••••"
         } catch (_: Exception) {
-            "已配置"
+            "Configured"
         }
     }
 
@@ -107,27 +107,27 @@ internal object DailyReportFormatter {
         if (markdown) append("### ").append(report.title).append("\n\n")
         else append(report.title).append("\n")
         if (report.children.isEmpty()) {
-            append("今日暂无学习与观看记录")
+            append("No study or viewing records today")
             return@buildString
         }
         report.children.forEachIndexed { idx, c ->
             if (idx > 0) append("\n")
             append(if (markdown) "**${c.name}**" else "【${c.name}】").append("\n")
             if (c.answered == 0 && c.watchMinutes < 0.5 && c.pendingReviews == 0) {
-                append("今日暂无答题和观看记录\n")
+                append("No quiz or viewing records today\n")
             } else {
                 if (c.answered > 0) {
-                    append("· 答题：").append(c.answered).append(" 题（正确率 ").append(c.accuracy)
-                        .append("%，通过 ").append(c.rounds).append(" 组）\n")
+                    append("· Quiz: ").append(c.answered).append(" questions (accuracy ").append(c.accuracy)
+                        .append("%, passed ").append(c.rounds).append(" groups)\n")
                 } else {
-                    append("· 答题：0 题\n")
+                    append("· Quiz: 0 questions\n")
                 }
-                append("· 观看：").append(c.watchMinutes.roundToInt()).append(" 分钟")
-                if (c.dailyLimitMinutes > 0) append(" / 上限 ").append(c.dailyLimitMinutes).append(" 分钟")
+                append("· Watching: ").append(c.watchMinutes.roundToInt()).append(" min")
+                if (c.dailyLimitMinutes > 0) append(" / limit ").append(c.dailyLimitMinutes).append(" min")
                 append("\n")
-                append("· 错题待清：").append(c.wrongCount).append(" 题 · 待复习：").append(c.dueCount)
-                    .append(" 题 · 连胜：").append(c.streakDays).append(" 天\n")
-                if (c.pendingReviews > 0) append("· 待家长批改：").append(c.pendingReviews).append(" 题\n")
+                append("· Mistakes to clear: ").append(c.wrongCount).append(" questions · To review: ").append(c.dueCount)
+                    .append(" questions · Streak: ").append(c.streakDays).append(" days\n")
+                if (c.pendingReviews > 0) append("· Awaiting parent review: ").append(c.pendingReviews).append(" questions\n")
             }
         }
     }.trim()
@@ -140,7 +140,7 @@ internal object DailyReportFormatter {
             "feishu" -> JSONObject().put("msg_type", "text").put("content", JSONObject().put("text", plain))
             "dingtalk" -> JSONObject().put("msgtype", "markdown")
                 .put("markdown", JSONObject().put("title", report.title).put("text", md))
-            "bark" -> JSONObject().put("title", report.title).put("body", plain).put("group", "题了个题")
+            "bark" -> JSONObject().put("title", report.title).put("body", plain).put("group", "StudyOnTV")
             "serverchan" -> JSONObject().put("title", report.title).put("desp", md)
             else -> {
                 val arr = JSONArray()
@@ -166,29 +166,29 @@ internal object DailyReportFormatter {
         val body = responseBody.trim()
         if (httpCode !in 200..299) {
             val detail = body.take(120)
-            return "推送失败（HTTP $httpCode）" + if (detail.isNotEmpty()) "：$detail" else ""
+            return "Push failed (HTTP $httpCode)" + if (detail.isNotEmpty()) "：$detail" else ""
         }
         val json = (if (body.startsWith("{")) try { JSONObject(body) } catch (_: Exception) { null } else null)
             ?: return null
         return when (channel) {
             "wecom", "dingtalk" -> {
                 val code = json.optInt("errcode", 0)
-                if (code != 0) "推送被拒绝（errcode=$code）：${json.optString("errmsg").take(100)}" else null
+                if (code != 0) "Push rejected (errcode=$code): ${json.optString("errmsg").take(100)}" else null
             }
             "feishu" -> {
                 val code = if (json.has("code")) json.optInt("code", 0) else json.optInt("StatusCode", 0)
                 if (code != 0) {
                     val msg = json.optString("msg").ifEmpty { json.optString("StatusMessage") }
-                    "飞书推送失败（code=$code）：${msg.take(100)}"
+                    "Feishu push failed (code=$code): ${msg.take(100)}"
                 } else null
             }
             "bark" -> {
                 val code = json.optInt("code", 200)
-                if (code != 200) "Bark 推送失败（code=$code）：${json.optString("message").take(100)}" else null
+                if (code != 200) "Bark push failed (code=$code): ${json.optString("message").take(100)}" else null
             }
             "serverchan" -> {
                 val code = json.optInt("code", 0)
-                if (code != 0) "Server酱推送失败（code=$code）：${json.optString("message").take(100)}" else null
+                if (code != 0) "ServerChan push failed (code=$code): ${json.optString("message").take(100)}" else null
             }
             else -> null
         }

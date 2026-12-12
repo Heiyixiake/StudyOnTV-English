@@ -136,8 +136,8 @@ class LanServer(
 
                 val contentLengthRaw = headers["content-length"]
                 val contentLength = if (contentLengthRaw == null) 0L else contentLengthRaw.toLongOrNull() ?: -1L
-                if (contentLength < 0L) return json(out, 400, err("bad_request").put("message", "Content-Length 格式错误"), origin)
-                if (contentLength > MAX_PARENT_BODY) return json(out, 413, err("payload_too_large").put("message", "请求内容过大"), origin)
+                if (contentLength < 0L) return json(out, 400, err("bad_request").put("message", "Invalid Content-Length"), origin)
+                if (contentLength > MAX_PARENT_BODY) return json(out, 413, err("payload_too_large").put("message", "The request body is too large"), origin)
 
                 val local = c.inetAddress?.isLoopbackAddress ?: false
                 val deviceAccess = local && headers["x-device-token"] == AdminAuth.deviceToken
@@ -155,7 +155,7 @@ class LanServer(
                     val integrationToken = token?.takeIf { it.startsWith("sotv_") }
                     integration = IntegrationAuth.verify(context, integrationToken)
                     if (integration != null && !deviceAccess && !parent && !IntegrationAuth.takeBudget()) {
-                        return json(out, 429, err("too_many_requests").put("message", "请求太频繁，请稍后再试"), origin)
+                        return json(out, 429, err("too_many_requests").put("message", "Too many requests. Please try again later."), origin)
                     }
                     if (!deviceAccess && !parent && integration == null) {
                         return json(out, 401, err("unauthorized"), origin)
@@ -170,7 +170,7 @@ class LanServer(
                     else -> MAX_INTEGRATION_BODY
                 }
                 if (contentLength > maxBody) {
-                    return json(out, 413, err("payload_too_large").put("message", "请求内容过大"), origin)
+                    return json(out, 413, err("payload_too_large").put("message", "The request body is too large"), origin)
                 }
 
                 val body = if (contentLength > 0L) readBody(input, contentLength.toInt()) else ""
@@ -200,14 +200,14 @@ class LanServer(
                 URLDecoder.decode(kv[0], "UTF-8") to URLDecoder.decode(kv.getOrElse(1) { "" }, "UTF-8")
             }
         } catch (_: IllegalArgumentException) {
-            return json(out, 400, err("bad_request").put("message", "请求参数格式错误"), origin)
+            return json(out, 400, err("bad_request").put("message", "Invalid request parameters"), origin)
         }
 
         if (path == "/api/auth" && method == "POST") {
             val input = try { JSONObject(body) } catch (_: Exception) { JSONObject() }
             val remember = input.optBoolean("remember")
             val session = AdminAuth.login(context, input.optString("passphrase"), remember)
-            return if (session == null) json(out, 401, err("管理密码错误，连续错误 5 次后需等待一分钟"), origin)
+            return if (session == null) json(out, 401, err("Wrong admin password. After 5 wrong attempts you'll need to wait a minute."), origin)
             else json(out, 200, JSONObject().put("token", session).put("expiresIn", if (remember) 30 * 86400 else 43200), origin)
         }
 
@@ -234,7 +234,7 @@ class LanServer(
             } else {
                 Diag.error("HTTP", "$method $path failed", e)
             }
-            return json(out, 400, JSONObject().put("error", "bad_request").put("message", e.message ?: "请求格式错误"), origin)
+            return json(out, 400, JSONObject().put("error", "bad_request").put("message", e.message ?: "Malformed request"), origin)
         }
 
         if (method != "GET") return json(out, 405, err("method_not_allowed"), origin)

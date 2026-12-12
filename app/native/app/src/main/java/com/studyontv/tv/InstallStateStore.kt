@@ -107,7 +107,7 @@ internal object InstallStateStore {
             return saved.copy(
                 state = "installing",
                 progress = 100,
-                message = "请在设备上点「继续更新」确认安装",
+                message = "Tap “Continue update” on the device to confirm the install",
                 waitingUser = true
             )
         }
@@ -116,15 +116,15 @@ internal object InstallStateStore {
             return saved.copy(
                 state = "installing",
                 progress = 100,
-                message = "安装包已交给系统安装器，请在设备上点「继续更新」确认安装",
+                message = "The APK was handed to the system installer. Tap “Continue update” on the device to confirm.",
                 waitingUser = true
             )
         }
         val target = saved.version.trim()
         val message = if (target.isEmpty()) {
-            "上次安装未完成：电视在安装过程中重启了。请在电视上确认安装，或点「重试更新」。"
+            "The last install didn't finish: the TV restarted during installation. Confirm the install on the TV, or tap “Retry update”."
         } else {
-            "上次安装未完成：电视在安装 v$target 时重启，未检测到新版本。请在电视上确认安装，或点「重试更新」。"
+            "The last install didn't finish: the TV restarted while installing v$target and the new version wasn't detected. Confirm the install on the TV, or tap “Retry update”."
         }
         return Updater.InstallSnapshot(
             state = "error",

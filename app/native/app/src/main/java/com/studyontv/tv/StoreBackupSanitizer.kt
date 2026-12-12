@@ -27,7 +27,7 @@ internal fun isConfigSyncKvKeyImpl(key: String): Boolean {
  */
 internal fun buildScopedSyncPayloadImpl(source: JSONObject, scopes: Set<String>): JSONObject {
     val validScopes = normalizeSyncScopesImpl(scopes)
-    require(validScopes.isNotEmpty()) { "请至少选择一项需要同步的内容" }
+    require(validScopes.isNotEmpty()) { "Select at least one thing to sync" }
     val out = JSONObject()
         .put("format", "studyontv-backup")
         .put("version", source.optInt("version", 1))

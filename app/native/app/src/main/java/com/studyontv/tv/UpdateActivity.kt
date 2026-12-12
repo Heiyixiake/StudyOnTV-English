@@ -283,7 +283,7 @@ class UpdateActivity : Activity() {
                 }
                 installHandedOff = false
                 Prefs.setUpdateInProgress(this@UpdateActivity, false)
-                val msg = "系统安装器未完成安装（可能被安全审核拦截或已取消）。如弹出安全提示请按右键选「继续更新」；仍失败请用家长端或电脑 ADB 远程更新。"
+                val msg = "The system installer didn't finish (it may have been blocked by a security check or cancelled). If a security prompt appears, press Right and choose “Continue update”; if it still fails, update remotely from the parent app or a computer over ADB."
                 Diag.warn("Install", "session install returned without callback (activeSession=$sessionActive)")
                 Prefs.setUpdateInstallError(this@UpdateActivity, msg)
                 Updater.updateInstallState("error", 100, msg, targetVersion)
@@ -319,11 +319,11 @@ class UpdateActivity : Activity() {
             // 实测这台电视上经常是第一次被系统抢杀、第二次就好，自动补一次比让家长自己猜便宜
             autoRetried = true
             Diag.warn("Install", "handoff finished without a new version, retrying once")
-            Updater.updateInstallState("installing", 100, "第一次交接未完成，正在自动重试", targetVersion)
-            status.text = "系统没有完成安装，正在自动重试一次…"
+            Updater.updateInstallState("installing", 100, "The first hand-off didn't finish; retrying automatically", targetVersion)
+            status.text = "The system didn't finish the install; retrying automatically once…"
             progressBar?.visibility = View.GONE
             button.isEnabled = true
-            button.text = "正在重试安装…"
+            button.text = "Retrying the install…"
             startUpdate(downloadUrl, button, progressBar)
             return
         }
@@ -331,30 +331,30 @@ class UpdateActivity : Activity() {
         // 两次都没成：可能是用户连着取消了确认页，也可能是这个 ROM 不认 media URI。
         // 包已经落在公共「下载」目录，给出能立刻执行的手动路径，别让人对着「正在安装…」干等。
         val hint = if (ApkInstaller.lastPublicUri != null)
-            "安装包已保存到「下载」，可以用文件管理找到它手动安装。"
+            "The APK was saved to Downloads. Find it with a file manager and install it manually."
         else
-            "可以点「重试安装」再试一次。"
-        Updater.updateInstallState("error", 100, "安装未完成：系统没有返回安装结果", targetVersion)
-        status.text = "安装没有完成。$hint"
+            "Tap “Retry install” to try again."
+        Updater.updateInstallState("error", 100, "Install didn't finish: the system returned no result", targetVersion)
+        status.text = "The install didn't finish. $hint"
         button.isEnabled = true
-        button.text = "重试安装"
+        button.text = "Retry install"
         button.requestFocus()
     }
 
     private fun startUpdate(url: String, button: TextView, progress: android.widget.ProgressBar? = null) {
         if (!button.isEnabled) return
         val preDownloaded = resolvePreDownloadedApk()
-        if (url.isEmpty() && preDownloaded == null) { button.text = "没有下载地址"; return }
+        if (url.isEmpty() && preDownloaded == null) { button.text = "No download URL"; return }
 
         if (!ApkInstaller.canInstall(this)) {
             // Android 8+ 是按应用授权的：没开之前调起安装器只会失败，先去设置里打开
-            Updater.updateInstallState("error", 100, "系统尚未允许「题了个题」安装未知应用，请在设备上授权后重试", targetVersion)
-            status.text = "先允许「题了个题」安装应用，允许后返回这里再点一次"
+            Updater.updateInstallState("error", 100, "The system hasn't allowed StudyOnTV to install unknown apps. Grant it on the device and try again.", targetVersion)
+            status.text = "Allow StudyOnTV to install apps, then come back here and tap again"
             try {
                 GateService.openingSystemPage(parentAuthorized = true)
                 startActivity(ApkInstaller.permissionIntent(this))
             } catch (e: Exception) {
-                status.text = "这台电视找不到「安装未知应用」设置页，请到 设置 → 应用 里允许「题了个题」安装应用"
+                status.text = "This TV has no “Install unknown apps” page. Allow StudyOnTV to install apps under Settings -> Apps."
                 Diag.warn("Install", "cannot open unknown-sources settings: ${e.javaClass.simpleName}")
             }
             return
@@ -363,30 +363,30 @@ class UpdateActivity : Activity() {
         installHandedOff = false
         Prefs.setUpdateInProgress(this, true)
         button.isEnabled = false
-        button.text = "准备安装…"
+        button.text = "Preparing to install…"
         Thread {
             try {
                 val ready = resolvePreDownloadedApk() ?: if (hasValidCachedApk()) ApkInstaller.apkFile(this) else null
                 if (ready != null) {
-                    Updater.updateInstallState("installing", 100, "正在提交系统安装器…", targetVersion)
+                    Updater.updateInstallState("installing", 100, "Submitting to the system installer…", targetVersion)
                     val installed = ApkInstaller.install(this, ready)
                     if (installed) {
                         installHandedOff = true
                     } else {
-                        val err = ApkInstaller.lastError.ifEmpty { "系统没有接受这次安装" }
+                        val err = ApkInstaller.lastError.ifEmpty { "The system didn't accept this install" }
                         Prefs.setUpdateInProgress(this, false)
                         Prefs.setUpdateInstallError(this, err)
                         Updater.updateInstallState("error", 100, err, targetVersion)
                     }
                     runOnUiThread {
                         if (installed) {
-                            button.text = "正在安装…"
+                            button.text = "Installing…"
                             // 会话安装有系统结果回调；再开 versionCode 轮询会在慢安装时误判失败并重复提交
                             if (!ApkInstaller.lastInstallUsedSession) armInstallProbe(button)
                         } else {
                             button.isEnabled = true
-                            button.text = "安装失败，重试"
-                            status.text = ApkInstaller.lastError.ifEmpty { "系统没有接受这次安装" }
+                            button.text = "Install failed. Retry"
+                            status.text = ApkInstaller.lastError.ifEmpty { "The system didn't accept this install" }
                             button.requestFocus()
                         }
                     }
@@ -394,50 +394,50 @@ class UpdateActivity : Activity() {
                 }
 
                 runOnUiThread {
-                    button.text = "下载中 0%"
+                    button.text = "Downloading 0%"
                     progress?.visibility = View.VISIBLE
                 }
-                Updater.updateInstallState("downloading", 0, "正在下载 v$targetVersion…", targetVersion)
-                val file = ApkInstaller.download(this, url, sha256, { source -> runOnUiThread { status.text = "下载线路：$source" } }) { percent ->
+                Updater.updateInstallState("downloading", 0, "Downloading v$targetVersion…", targetVersion)
+                val file = ApkInstaller.download(this, url, sha256, { source -> runOnUiThread { status.text = "Download source: $source" } }) { percent ->
                     runOnUiThread {
-                        button.text = if (percent < 0) "下载中…" else if (percent < 100) "下载中 $percent%" else "正在准备安装…"
+                        button.text = if (percent < 0) "Downloading…" else if (percent < 100) "Downloading $percent%" else "Preparing the install…"
                         if (percent >= 0) progress?.progress = percent.coerceIn(0, 100)
                     }
                 }
                 if (file != null) {
-                    Updater.updateInstallState("installing", 100, "正在提交系统安装器…", targetVersion)
+                    Updater.updateInstallState("installing", 100, "Submitting to the system installer…", targetVersion)
                 }
                 val installed = if (file != null) ApkInstaller.install(this, file) else false
                 if (installed) {
                     installHandedOff = true
                 } else {
-                    val err = ApkInstaller.lastError.ifEmpty { if (file == null) "下载失败，请检查网络" else "系统没有接受这次安装" }
+                    val err = ApkInstaller.lastError.ifEmpty { if (file == null) "Download failed. Check your network." else "The system didn't accept this install" }
                     Prefs.setUpdateInProgress(this, false)
                     if (file != null) Prefs.setUpdateInstallError(this, err)
                     Updater.updateInstallState("error", if (file == null) 0 else 100, err, targetVersion)
                 }
                 runOnUiThread {
                     if (installed) {
-                        button.text = "正在安装…"
+                        button.text = "Installing…"
                         // 会话安装有系统结果回调，不再用 versionCode 轮询兜底
                         if (!ApkInstaller.lastInstallUsedSession) armInstallProbe(button)
                     } else {
                         button.isEnabled = true
-                        button.text = if (file == null) "下载失败，重试" else "安装失败，重试"
-                        status.text = (ApkInstaller.lastError.ifEmpty { if (file == null) "下载失败，请检查网络" else "系统没有接受这次安装" }) +
-                            "。也可以点「手动下载」到蒲公英安装。"
+                        button.text = if (file == null) "Download failed. Retry" else "Install failed. Retry"
+                        status.text = (ApkInstaller.lastError.ifEmpty { if (file == null) "Download failed. Check your network." else "The system didn't accept this install" }) +
+                            ". You can also tap “Manual download” to install from Pgyer."
                         progress?.visibility = View.GONE
                     }
                     button.requestFocus()
                 }
             } catch (e: Exception) {
                 Prefs.setUpdateInProgress(this, false)
-                Updater.updateInstallState("error", 0, "更新准备失败：${e.message ?: e.javaClass.simpleName}", targetVersion)
+                Updater.updateInstallState("error", 0, "Update preparation failed: ${e.message ?: e.javaClass.simpleName}", targetVersion)
                 Diag.error("Update", "update task failed", e)
                 runOnUiThread {
                     button.isEnabled = true
-                    button.text = "安装失败，重试"
-                    status.text = "更新准备失败：${e.message ?: e.javaClass.simpleName}"
+                    button.text = "Install failed. Retry"
+                    status.text = "Update preparation failed: ${e.message ?: e.javaClass.simpleName}"
                     progress?.visibility = View.GONE
                     button.requestFocus()
                 }

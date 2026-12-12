@@ -73,7 +73,7 @@ object TtsProbe {
             return ProbeOutcome(
                 STATUS_INIT_FAILED,
                 false,
-                "系统语音引擎没启动起来（status=$initStatus）。到电视的 设置 → 无障碍 → 文字转语音 里检查一下引擎，或改用 DeepSeek 语音"
+                "The system speech engine didn't start (status=$initStatus). Check Settings -> Accessibility -> Text-to-speech on the TV, or switch to DeepSeek speech."
             )
         }
         val langStatus = try { checkLanguage() } catch (_: Exception) { STATUS_INIT_FAILED }
@@ -81,22 +81,22 @@ object TtsProbe {
             langStatus >= TextToSpeech.LANG_AVAILABLE -> ProbeOutcome(
                 langStatus,
                 true,
-                if (engine.isEmpty()) "本地语音可用" else "本地语音可用（$engine）"
+                if (engine.isEmpty()) "Local speech is available" else "Local speech is available ($engine)"
             )
             langStatus == TextToSpeech.LANG_MISSING_DATA -> ProbeOutcome(
                 langStatus,
                 false,
-                "引擎已安装（$engine），但缺少 $tag 语言包。可以点「去安装语言包」，或改用 DeepSeek 语音"
+                "The engine is installed ($engine) but the $tag language pack is missing. Tap “Install language pack”, or switch to DeepSeek speech."
             )
             langStatus == TextToSpeech.LANG_NOT_SUPPORTED -> ProbeOutcome(
                 langStatus,
                 false,
-                "引擎（$engine）不支持 $tag。可以换一个语音引擎，或改用 DeepSeek 语音"
+                "The engine ($engine) doesn't support $tag. Try another speech engine, or switch to DeepSeek speech."
             )
             else -> ProbeOutcome(
                 langStatus,
                 false,
-                "本地语音不可用（langStatus=$langStatus），可以改用 DeepSeek 语音"
+                "Local speech isn't available (langStatus=$langStatus). You can switch to DeepSeek speech."
             )
         }
     }
@@ -203,7 +203,7 @@ object TtsProbe {
         }
 
         fun onCreateFailed() {
-            complete(STATUS_INIT_FAILED, false, "这台设备没有可用的系统语音引擎，可以改用 DeepSeek 语音")
+            complete(STATUS_INIT_FAILED, false, "This device has no usable system speech engine. You can switch to DeepSeek speech.")
             shutdownIfPresent()
         }
 
@@ -215,7 +215,7 @@ object TtsProbe {
                 false
             }
             val timedOut = if (!finished) {
-                val wonTimeout = complete(STATUS_INIT_FAILED, false, "检测超时：语音引擎没有响应，可以改用 DeepSeek 语音")
+                val wonTimeout = complete(STATUS_INIT_FAILED, false, "Detection timed out: the speech engine isn't responding. You can switch to DeepSeek speech.")
                 if (wonTimeout) {
                     postCleanup { shutdownIfPresent() }
                 }

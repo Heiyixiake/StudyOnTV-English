@@ -62,7 +62,7 @@ internal fun LanServer.registerBackupRoutes() {
                 400,
                 err("invalid_host").put(
                     "message",
-                    if (LocalOnlyGuard.enabled) "仅本地隐私版只支持局域网私有 IPv4 地址（10.x / 172.16-31.x / 192.168.x）及合法端口（1024–65535）"
+                    if (LocalOnlyGuard.enabled) "EU Local-Only build: only private LAN IPv4 addresses (10.x / 172.16-31.x / 192.168.x) and valid ports (1024-65535) are supported"
                     else "请输入有效的设备 IP 或域名（如 192.168.1.20:8099、100.64.x.x 或 https://tv.example.com）"
                 )
             )
@@ -72,7 +72,7 @@ internal fun LanServer.registerBackupRoutes() {
                 .put("ok", false)
                 .put("online", false)
                 .put("host", parsed.host)
-                .put("message", "无法连接该设备，请确认设备已开机且网络可达"))
+                .put("message", "Can't reach that device. Make sure it's powered on and on the network."))
         }
         PeerDiscovery.recordProbedPeer(probed)
         val peerJson = probed.toJson()
@@ -92,7 +92,7 @@ internal fun LanServer.registerBackupRoutes() {
     router.post("/api/peers/sync") { ctx ->
         val input = JSONObject(ctx.body)
         val targets = input.optJSONArray("targets")
-        require(targets != null && targets.length() in 1..20) { "请选择 1–20 台目标设备" }
+        require(targets != null && targets.length() in 1..20) { "Select 1-20 target devices" }
         val scopesRaw = mutableListOf<String>()
         input.optJSONArray("scopes")?.let { arr ->
             for (i in 0 until arr.length()) {
@@ -101,9 +101,9 @@ internal fun LanServer.registerBackupRoutes() {
             }
         }
         val scopes = LocalStore.normalizeSyncScopes(scopesRaw)
-        require(scopes.isNotEmpty()) { "请至少选择一项需要同步的内容" }
+        require(scopes.isNotEmpty()) { "Select at least one thing to sync" }
         val mode = input.optString("mode", "merge").trim().lowercase(Locale.US)
-        require(mode in listOf("merge", "replace")) { "同步模式仅支持 merge 或 replace" }
+        require(mode in listOf("merge", "replace")) { "Sync mode only supports merge or replace" }
         val defaultPassword = input.optString("defaultPassword", "")
 
         DeviceRuntime.learning.flushUsage()
@@ -125,8 +125,8 @@ internal fun LanServer.registerBackupRoutes() {
                     .put("ok", false)
                     .put(
                         "message",
-                        if (LocalOnlyGuard.enabled) "仅本地隐私版只支持局域网私有 IPv4 地址及合法端口（1024–65535）"
-                        else "目标设备地址格式无效"
+                        if (LocalOnlyGuard.enabled) "EU Local-Only build: only private LAN IPv4 addresses and valid ports (1024-65535) are supported"
+                        else "The target device address is invalid"
                     ))
                 continue
             }
@@ -136,7 +136,7 @@ internal fun LanServer.registerBackupRoutes() {
                     .put("host", parsed.host)
                     .put("name", Prefs.deviceName(context))
                     .put("ok", false)
-                    .put("message", "无需同步到当前本机设备"))
+                    .put("message", "No need to sync to this device"))
                 continue
             }
             val knownPeer = PeerDiscovery.listPeers().firstOrNull { it.ip == parsed.ip && it.port == parsed.port }
@@ -148,7 +148,7 @@ internal fun LanServer.registerBackupRoutes() {
                     .put("host", parsed.host)
                     .put("name", targetName)
                     .put("ok", false)
-                    .put("message", "需要输入该台设备的管理密码"))
+                    .put("message", "Enter that device's admin password"))
                 continue
             }
             val syncResult = syncToPeer(parsed, targetName, password, scopedPayload, scopes, mode)
@@ -217,14 +217,14 @@ private fun syncToPeer(
         .put("host", target.host)
         .put("name", resolvedName)
         .put("ok", false)
-        .put("message", "无法连接目标设备，请确认设备已开机且在同一局域网")
+        .put("message", "Can't reach the target device. Make sure it's powered on and on the same LAN.")
 
     if (authResp.first == 401) {
         return JSONObject()
             .put("host", target.host)
             .put("name", resolvedName)
             .put("ok", false)
-            .put("message", "管理密码错误，需要输入该台设备的管理密码")
+            .put("message", "Wrong admin password - enter that device's admin password")
     }
     if (authResp.first !in 200..299) {
         val remoteMsg = try { JSONObject(authResp.second).optString("message") } catch (_: Exception) { "" }
@@ -232,7 +232,7 @@ private fun syncToPeer(
             .put("host", target.host)
             .put("name", resolvedName)
             .put("ok", false)
-            .put("message", remoteMsg.ifBlank { "目标设备鉴权失败（HTTP ${authResp.first}）" })
+            .put("message", remoteMsg.ifBlank { "Target device authentication failed (HTTP ${authResp.first})" })
     }
     val remoteToken = try { JSONObject(authResp.second).optString("token") } catch (_: Exception) { "" }
     if (remoteToken.isBlank()) {
@@ -240,7 +240,7 @@ private fun syncToPeer(
             .put("host", target.host)
             .put("name", resolvedName)
             .put("ok", false)
-            .put("message", "目标设备未返回有效会话令牌")
+            .put("message", "The target device didn't return a valid session token")
     }
 
     val restoreBody = JSONObject()
@@ -260,7 +260,7 @@ private fun syncToPeer(
         .put("host", target.host)
         .put("name", resolvedName)
         .put("ok", false)
-        .put("message", "同步传输中断，请稍后重试")
+        .put("message", "The sync was interrupted. Please try again later.")
 
     if (restoreResp.first !in 200..299) {
         val remoteMsg = try { JSONObject(restoreResp.second).optString("message") } catch (_: Exception) { "" }
@@ -268,7 +268,7 @@ private fun syncToPeer(
             .put("host", target.host)
             .put("name", resolvedName)
             .put("ok", false)
-            .put("message", remoteMsg.ifBlank { "目标设备同步失败（HTTP ${restoreResp.first}）" })
+            .put("message", remoteMsg.ifBlank { "Sync to the target device failed (HTTP ${restoreResp.first})" })
     }
     val restoredJson = try { JSONObject(restoreResp.second) } catch (_: Exception) { JSONObject() }
     val syncedQ = restoredJson.optInt("syncedQuestions", restoredJson.optInt("questions", 0))

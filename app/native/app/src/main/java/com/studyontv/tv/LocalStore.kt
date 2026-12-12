@@ -26,8 +26,8 @@ class LocalStore(
     internal fun bootCount(): Int = readBootCount()
 
     companion object {
-        val DEFAULT_PRAISE = listOf("太棒了！", "答对啦！", "完全正确！", "真厉害！", "好样的，继续保持！", "漂亮！你越来越熟练了")
-        val DEFAULT_ENCOURAGE = listOf("没关系，记住正确答案就好", "差一点点，下一题加油！", "错误也是学习的一部分", "别灰心，再接再厉！")
+        val DEFAULT_PRAISE = listOf("Awesome!", "Correct!", "Perfect!", "Nice work!", "Well done - keep it up!", "Nice! You're getting better and better")
+        val DEFAULT_ENCOURAGE = listOf("That's OK - just remember the correct answer", "So close - good luck on the next one!", "Mistakes are part of learning", "Don't give up - keep going!")
         /** 第一个孩子沿用旧版本的存储键（不带前缀），升级时不需要搬运任何数据 */
         const val DEFAULT_CHILD = ""
         /** 设备级共享的设置：不随当前孩子切换 */

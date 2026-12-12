@@ -40,8 +40,8 @@ class ReminderOverlay(private val context: Context) {
             val cleaned = rawMessage.orEmpty()
                 .replace(Regex("[\\r\\n]+"), " ")
                 .trim()
-            require(cleaned.isNotEmpty()) { "请输入提醒内容" }
-            require(cleaned.length <= MAX_MESSAGE_LENGTH) { "提醒内容最多 $MAX_MESSAGE_LENGTH 个字" }
+            require(cleaned.isNotEmpty()) { "Enter the reminder text" }
+            require(cleaned.length <= MAX_MESSAGE_LENGTH) { "The reminder can be at most $MAX_MESSAGE_LENGTH characters" }
             val seconds = (rawDuration ?: DEFAULT_DURATION_SECONDS)
                 .coerceIn(MIN_DURATION_SECONDS, MAX_DURATION_SECONDS)
             return Request(cleaned, seconds)
@@ -64,7 +64,7 @@ class ReminderOverlay(private val context: Context) {
             }
         }
         val title = TextView(context).apply {
-            text = "家长提醒"
+            text = "Parent reminder"
             setTextColor(Color.rgb(147, 197, 253))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tv) 14f else 12f)
             typeface = Typeface.DEFAULT_BOLD
@@ -91,7 +91,7 @@ class ReminderOverlay(private val context: Context) {
         handler.removeCallbacks(hideTask)
         if (!OverlayAccess.canDraw(context)) {
             hide()
-            Toast.makeText(context, "家长提醒：$message", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, "Parent reminder: $message", Toast.LENGTH_LONG).show()
             return "toast"
         }
         val view = ensureView()
@@ -121,7 +121,7 @@ class ReminderOverlay(private val context: Context) {
         } catch (e: Exception) {
             Diag.warn("Reminder", "overlay failed: ${e.javaClass.simpleName}: ${e.message}")
             hide()
-            Toast.makeText(context, "家长提醒：$message", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, "Parent reminder: $message", Toast.LENGTH_LONG).show()
             return "toast"
         }
     }

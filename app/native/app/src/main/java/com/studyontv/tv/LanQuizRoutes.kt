@@ -76,7 +76,7 @@ internal fun LanServer.registerQuizRoutes() {
                 ctx,
                 403,
                 err(decision.errorCode ?: "child_pin_invalid")
-                    .put("message", decision.message ?: "切换密码错误，请重试")
+                    .put("message", decision.message ?: "Wrong switch password. Please try again.")
             )
         }
         DeviceRuntime.learning.switchChild(targetId)

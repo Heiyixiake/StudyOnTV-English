@@ -43,7 +43,7 @@ class UpdateInstallReceiver : BroadcastReceiver() {
                 Updater.onInstallPendingUserAction(version = targetVer)
                 Diag.info("Install", "fallback installer started")
             } else {
-                val err = ApkInstaller.lastError.ifEmpty { "无法打开安装确认页" }
+                val err = ApkInstaller.lastError.ifEmpty { "Can't open the install confirmation screen" }
                 Prefs.setUpdateInstallError(context, err)
                 Prefs.setUpdateInProgress(context, false)
                 Updater.onInstallResult(success = false, message = err)
@@ -54,7 +54,7 @@ class UpdateInstallReceiver : BroadcastReceiver() {
             Diag.info("Install", "install succeeded")
             Prefs.setUpdateInstallError(context, "")
             Prefs.setUpdateInProgress(context, false)
-            Updater.onInstallResult(success = true, message = "安装成功")
+            Updater.onInstallResult(success = true, message = "Installed successfully")
             return
         }
         val detail = formatInstallFailure(status, message)
@@ -77,20 +77,20 @@ class UpdateInstallReceiver : BroadcastReceiver() {
             val upper = clean.uppercase(java.util.Locale.US)
             val text = when {
                 upper.contains("INSTALL_CANCELED_BY_USER") || upper.contains("USER REJECTED") ->
-                    "安装已取消或未授予安装权限"
+                    "The install was cancelled or install permission wasn't granted"
                 upper.contains("INSTALL_FAILED_USER_RESTRICTED") ->
-                    "系统限制了应用安装，请在系统设置中允许安装未知来源应用"
+                    "The system restricts app installs. Allow installing from unknown sources in system settings."
                 upper.contains("PERMISSION DENIED") ->
-                    "没有安装权限，请先在系统设置中允许安装未知来源应用"
+                    "No install permission. Allow installing from unknown sources in system settings first."
                 else -> when (status) {
-                    PackageInstaller.STATUS_PENDING_USER_ACTION -> "等待用户确认安装"
-                    PackageInstaller.STATUS_FAILURE_ABORTED -> "安装被取消"
-                    PackageInstaller.STATUS_FAILURE_BLOCKED -> "系统禁止安装这个应用"
-                    PackageInstaller.STATUS_FAILURE_CONFLICT -> "安装包与已安装版本冲突"
-                    PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> "安装包与当前设备系统不兼容"
-                    PackageInstaller.STATUS_FAILURE_INVALID -> "安装包无效或已损坏"
-                    PackageInstaller.STATUS_FAILURE_STORAGE -> "设备存储空间不足"
-                    else -> "安装失败（状态 $status）"
+                    PackageInstaller.STATUS_PENDING_USER_ACTION -> "Waiting for the user to confirm the install"
+                    PackageInstaller.STATUS_FAILURE_ABORTED -> "The install was cancelled"
+                    PackageInstaller.STATUS_FAILURE_BLOCKED -> "The system blocks installing this app"
+                    PackageInstaller.STATUS_FAILURE_CONFLICT -> "The APK conflicts with the installed version"
+                    PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> "The APK isn't compatible with this device's system"
+                    PackageInstaller.STATUS_FAILURE_INVALID -> "The APK is invalid or corrupt"
+                    PackageInstaller.STATUS_FAILURE_STORAGE -> "There isn't enough storage on the device"
+                    else -> "Install failed (status $status)"
                 }
             }
             return if (clean.isEmpty()) text else "$text：$clean"

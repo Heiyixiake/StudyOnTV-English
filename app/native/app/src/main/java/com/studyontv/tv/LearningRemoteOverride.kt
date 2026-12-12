@@ -104,8 +104,8 @@ internal fun LearningEngine.overrideImpl(): JSONObject? {
 }
 
 internal fun LearningEngine.remoteImpl(action: String, minutes: Int, source: String, untilShutdown: Boolean): JSONObject {
-    require(!untilShutdown || action == "unlock") { "只有临时解锁支持到本次关机" }
-    require(!untilShutdown || minutes == 0) { "到本次关机不能同时指定解锁分钟数" }
+    require(!untilShutdown || action == "unlock") { "Only temporary unlock can last until shutdown" }
+    require(!untilShutdown || minutes == 0) { "You can't set unlock minutes when unlocking until shutdown" }
     when (action) {
         "credit" -> { day(); time.adjust(minutes, store.config()) }
         "cancel" -> store.set("remote_override", "")
@@ -115,10 +115,10 @@ internal fun LearningEngine.remoteImpl(action: String, minutes: Int, source: Str
                 .put("until", 0L).put("untilElapsed", 0L).toString())
         }
         "unlock", "lock" -> {
-            require(action == "lock" || untilShutdown || minutes in 1..24 * 60) { "解锁时长需要 1 分钟到 24 小时" }
-            require(minutes in 0..7 * 24 * 60) { "锁定时长不正确" }
+            require(action == "lock" || untilShutdown || minutes in 1..24 * 60) { "The unlock duration must be between 1 minute and 24 hours" }
+            require(minutes in 0..7 * 24 * 60) { "The lock duration is invalid" }
             val boot = store.bootCount()
-            require(!untilShutdown || boot >= 0) { "当前设备无法可靠识别开机状态，请使用定时解锁" }
+            require(!untilShutdown || boot >= 0) { "This device can't reliably detect power state - use a timed unlock instead" }
             val ms = minutes * 60000L
             val wall = System.currentTimeMillis()
             val elapsed = elapsedRealtime()
@@ -140,7 +140,7 @@ internal fun LearningEngine.remoteImpl(action: String, minutes: Int, source: Str
             store.logEvent("remote", JSONObject().put("action", action).put("cleared", cleared).put("source", source))
             return status()
         }
-        else -> throw IllegalArgumentException("未知操作")
+        else -> throw IllegalArgumentException("Unknown action")
     }
     flushUsage()
     store.logEvent("remote", JSONObject().put("action", action).put("minutes", minutes).put("source", source).put("untilShutdown", untilShutdown))

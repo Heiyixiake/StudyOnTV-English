@@ -58,35 +58,35 @@ object KeepAlive {
     fun brandTip(tv: Boolean): String? {
         val name = "${Build.MANUFACTURER} ${Build.BRAND}".lowercase()
         if (tv) return when {
-            name.contains("tcl") -> "TCL 电视：设置 → 应用 → 题了个题 → 自启动，开启「允许自启动」"
-            name.contains("hisense") || name.contains("vidaa") -> "海信电视：设置 → 应用管理 → 题了个题 → 权限 → 允许自启动"
-            name.contains("skyworth") || name.contains("coocaa") -> "创维 / 酷开：设置 → 应用 → 题了个题 → 自启动权限，设为允许"
+            name.contains("tcl") -> "TCL TV: Settings -> Apps -> StudyOnTV -> Auto-start, enable “Allow auto-start”"
+            name.contains("hisense") || name.contains("vidaa") -> "Hisense TV: Settings -> App management -> StudyOnTV -> Permissions -> Allow auto-start"
+            name.contains("skyworth") || name.contains("coocaa") -> "Skyworth / Coocaa: Settings -> Apps -> StudyOnTV -> Auto-start permission, set to Allow"
             // #141：HyperOS 电视有的版本把「应用管理」整个去掉了，家长找不到入口
-            name.contains("xiaomi") || name.contains("redmi") -> "小米 / Redmi 电视：设置 → 应用 → 应用管理 → 题了个题，允许自启动，省电策略设为「无限制」。新版系统没有「应用管理」入口时不用强求：本页「管控服务」「开机自启」正常即可，需要跳转时点下面的「打开系统设置」"
-            name.contains("changhong") -> "长虹电视：设置 → 应用管理 → 题了个题 → 允许后台运行"
-            name.contains("huawei") || name.contains("honor") -> "华为 / 荣耀智慧屏：设置 → 应用 → 应用启动管理 → 题了个题 → 手动管理，全部允许"
-            name.contains("sony") -> "索尼电视：设置 → 应用 → 题了个题 → 电池 → 不受限制"
-            name.contains("samsung") -> "三星电视：设置 → 应用 → 题了个题 → 电池 → 不受限制"
-            name.contains("lg") -> "LG 电视：设置 → 常规 → 应用 → 题了个题 → 电池 → 不限制"
-            name.contains("philips") -> "飞利浦电视：设置 → 应用 → 题了个题 → 自启动 / 后台运行，设为允许"
-            name.contains("sharp") -> "夏普电视：设置 → 应用管理 → 题了个题 → 自启动，设为允许"
-            name.contains("konka") -> "康佳电视：设置 → 应用 → 题了个题 → 自启动，设为允许"
-            name.contains("letv") -> "乐视电视：设置 → 应用管理 → 题了个题 → 自启动，设为允许"
+            name.contains("xiaomi") || name.contains("redmi") -> "Xiaomi / Redmi TV: Settings -> Apps -> App management -> StudyOnTV, allow auto-start, and set battery saver to “No restrictions”. Newer systems may not have “App management”: as long as “Guard service” and “Start on boot” look normal on this page that's fine - when you need to jump there, tap “Open system settings” below."
+            name.contains("changhong") -> "Changhong TV: Settings -> App management -> StudyOnTV -> Allow background running"
+            name.contains("huawei") || name.contains("honor") -> "Huawei / Honor smart screen: Settings -> Apps -> App launch management -> StudyOnTV -> Manual management, allow everything"
+            name.contains("sony") -> "Sony TV: Settings -> Apps -> StudyOnTV -> Battery -> Unrestricted"
+            name.contains("samsung") -> "Samsung TV: Settings -> Apps -> StudyOnTV -> Battery -> Unrestricted"
+            name.contains("lg") -> "LG TV: Settings -> General -> Apps -> StudyOnTV -> Battery -> No restrictions"
+            name.contains("philips") -> "Philips TV: Settings -> Apps -> StudyOnTV -> Auto-start / Background running, set to Allow"
+            name.contains("sharp") -> "Sharp TV: Settings -> App management -> StudyOnTV -> Auto-start, set to Allow"
+            name.contains("konka") -> "Konka TV: Settings -> Apps -> StudyOnTV -> Auto-start, set to Allow"
+            name.contains("letv") -> "LeTV: Settings -> App management -> StudyOnTV -> Auto-start, set to Allow"
             else -> null
         }
         return when {
             name.contains("xiaomi") || name.contains("redmi") || name.contains("poco") ->
-                "小米 / Redmi / POCO 手机：设置 → 应用设置 → 应用管理 → 题了个题 → 自启动；省电策略 → 无限制"
+                "Xiaomi / Redmi / POCO phone: Settings -> App settings -> App management -> StudyOnTV -> Auto-start; battery saver -> No restrictions"
             name.contains("huawei") || name.contains("honor") ->
-                "华为 / 荣耀手机：① 设置 → 应用 → 应用启动管理 → 题了个题 → 手动管理，全部允许；② 设置 → 电池 → 更多电池设置 → 休眠时始终保持网络连接（避免灭屏后连不上）；③ 最近任务卡片下拉加锁"
+                "Huawei / Honor phone: (1) Settings -> Apps -> App launch management -> StudyOnTV -> Manual management, allow everything; (2) Settings -> Battery -> More battery settings -> Keep the network connected while sleeping (so it stays reachable with the screen off); (3) pull down the recent-task card and lock it"
             name.contains("oppo") || name.contains("realme") || name.contains("oneplus") ->
-                "OPPO / realme / 一加：设置 → 应用 → 自启动管理 → 题了个题；电池 → 允许后台活动"
+                "OPPO / realme / OnePlus: Settings -> Apps -> Auto-start management -> StudyOnTV; Battery -> Allow background activity"
             name.contains("vivo") || name.contains("iqoo") ->
-                "vivo / iQOO：设置 → 应用与权限 → 权限管理 → 自启动 → 题了个题"
+                "vivo / iQOO: Settings -> Apps & permissions -> Permission management -> Auto-start -> StudyOnTV"
             name.contains("samsung") ->
-                "三星手机：设置 → 电池 → 后台使用限制 → 从不休眠的应用，加入题了个题"
+                "Samsung phone: Settings -> Battery -> Background usage limits -> Never sleeping apps, add StudyOnTV"
             name.contains("meizu") ->
-                "魅族手机：设置 → 应用管理 → 权限 → 后台管理 → 允许后台运行"
+                "Meizu phone: Settings -> App management -> Permissions -> Background management -> Allow background running"
             else -> null
         }
     }

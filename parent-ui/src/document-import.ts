@@ -4,10 +4,10 @@ export function parseQuestionText(text:string):any[]{
  const chunks=normalized.split(/\n(?=\s*(?:\d+[.、．)]|【\d+】)\s*)/).filter(Boolean);
  const questions:any[]=[];const failures:number[]=[];
  chunks.forEach((chunk,index)=>{
-  const answer=chunk.match(/(?:^|\n)\s*(?:参考答案|正确答案|答案)\s*[:：]\s*([^\n]+)/);
+  const answer=chunk.match(/(?:^|\n)\s*(?:参考答案|正确答案|答案|answer|correct answer|answers|key)\s*[:：]\s*([^\n]+)/i);
   if(!answer){failures.push(index+1);return;}
   const body=chunk.slice(0,answer.index).replace(/^\s*(?:\d+[.、．)]|【\d+】)\s*/,'').trim();
-  const tip=chunk.match(/(?:^|\n)\s*(?:解析|解答)\s*[:：]\s*([\s\S]*)/);
+  const tip=chunk.match(/(?:^|\n)\s*(?:解析|解答|explanation|analysis|solution)\s*[:：]\s*([\s\S]*)/i);
   const pattern=/(?:^|\n|\s{1,})([A-H])[.、．:：)]\s*/g;
   const matches=[...body.matchAll(pattern)];
   const raw=answer[1].trim();
@@ -21,12 +21,12 @@ export function parseQuestionText(text:string):any[]{
    if(indices.some(i=>i<0)){failures.push(index+1);return;}
    q.type=indices.length>1?'multiple':'single';
    if(q.type==='multiple')q.correctIndices=indices;else q.k=indices[0];
-  }else if(['正确','错误','对','错','√','×'].includes(raw)){
-   q.type='boolean';q.a=['正确','错误'];q.k=['正确','对','√'].includes(raw)?0:1;
+  }else if(['正确','错误','对','错','√','×','true','false','t','f','yes','no','correct','incorrect'].includes(raw.toLowerCase())){
+   q.type='boolean';q.a=['Correct','Incorrect'];q.k=['正确','对','√','true','t','yes','correct'].includes(raw.toLowerCase())?0:1;
   }else {q.type='text';q.answers=raw.split(/[|｜]/).map(s=>s.trim()).filter(Boolean);}
   if(!q.q){failures.push(index+1);return;}questions.push(q);
  });
- if(failures.length)throw new Error(`Could not parse section(s) ${failures.slice(0,5).join(', ')}. Format each question as "1. question", options as A./B., then "答案：A" (multiple choice AB, fill-in the answer directly) and "解析：…". Edit the text and parse again.`);
+ if(failures.length)throw new Error(`Could not parse section(s) ${failures.slice(0,5).join(', ')}. Format each question as "1. question", options as A./B., then "Answer: A" (multiple choice AB, fill-in the answer directly) and "Explanation: …". Edit the text and parse again.`);
  if(!questions.length)throw new Error('No questions found; check the document format.');
  return questions;
 }

@@ -37,7 +37,7 @@ class UninstallGuard : DeviceAdminReceiver() {
             val manager = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
             if (owner(context)) manager.setUninstallBlocked(component(context), context.packageName, enabled)
             else {
-                require(!enabled) { "请在被控设备上授权设备管理员" }
+                require(!enabled) { "Grant device admin on the controlled device" }
                 manager.removeActiveAdmin(component(context))
             }
             context.getSharedPreferences("sotv", Context.MODE_PRIVATE).edit().putBoolean("uninstall_guard_enabled", enabled).apply()

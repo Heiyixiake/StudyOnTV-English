@@ -133,9 +133,9 @@ object GatePresentation {
 
     /** 弹窗失败原因（人话，进家长能看到的兜底通知） */
     fun failureSummary(canDraw: Boolean, accessibility: Boolean, api: Int): String = when {
-        !canDraw && !accessibility -> "缺少悬浮窗与无障碍权限"
-        api < 26 -> "系统版本过低，无法悬浮显示"
-        canDraw -> "悬浮窗被系统拒绝"
-        else -> "无障碍覆盖层不可用"
+        !canDraw && !accessibility -> "Overlay and accessibility permissions are missing"
+        api < 26 -> "This Android version is too old to show overlays"
+        canDraw -> "The system denied the overlay"
+        else -> "The accessibility overlay isn't available"
     }
 }

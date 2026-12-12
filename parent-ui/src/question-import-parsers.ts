@@ -242,10 +242,10 @@ export function typeOf(item: any, options: string[], answer: any, numbering: 'ze
     if (options.length >= 2 && ['choice', '选择', 'pick'].includes(key)) {
       return parseSelection(answer, options, numbering).length > 1 ? 'multiple' : 'single';
     }
-    throw new Error(`不支持的题型：${declared}`);
+    throw new Error(`Unsupported question type: ${declared}`);
   }
   if (options.length >= 2) return parseSelection(answer, options, numbering).length > 1 ? 'multiple' : 'single';
   if (boolWord(answer) !== null) return 'boolean';
   if (clean(answer)) return 'text';
-  throw new Error('缺少选项和答案，无法判断题型');
+  throw new Error('Missing options and answer, so the question type cannot be determined');
 }

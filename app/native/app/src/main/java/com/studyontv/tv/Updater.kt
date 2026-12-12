@@ -34,7 +34,7 @@ object Updater {
 
     /** 可用的 APK 下载地址 */
     fun downloadCandidates(ctx: Context, url: String): List<Pair<String, String>> =
-        listOf("蒲公英" to url)
+        listOf("Pgyer" to url)
 
     fun check(ctx: Context, forceRefresh: Boolean = false, onResult: (Info?) -> Unit) {
         if (LocalOnlyGuard.enabled) {
@@ -154,7 +154,7 @@ object Updater {
     internal fun tryBeginInstall(
         version: String,
         nowMs: Long = System.currentTimeMillis(),
-        message: String = "正在准备下载 v$version…"
+        message: String = "Preparing to download v$version…"
     ): Boolean = UpdateDownload.tryBeginInstall(version, nowMs, message)
     fun preDownloadIfNeeded(ctx: Context, info: Info?, forceRetry: Boolean = false) =
         UpdateDownload.preDownloadIfNeeded(ctx, info, forceRetry)
@@ -176,7 +176,7 @@ object Updater {
         val log = JSONArray()
         if (LocalOnlyGuard.enabled) {
             log.put(JSONObject().put("source", "LocalOnly").put("ok", false).put("ms", 0)
-                .put("message", "仅本地隐私版（EU Local-Only）已禁用在线更新"))
+                .put("message", "EU Local-Only build: online updates are disabled"))
             Prefs.setUpdateInfo(ctx, "")
             Prefs.setUpdateCheckedAt(ctx, System.currentTimeMillis())
             Prefs.setUpdateLog(ctx, JSONObject().put("at", System.currentTimeMillis()).put("items", log).toString())
@@ -188,11 +188,11 @@ object Updater {
         var info: Info? = null
         try {
             info = Pgyer.info(ctx, current, currentVersionCode(ctx))
-            log.put(JSONObject().put("source", "蒲公英").put("ok", true).put("ms", System.currentTimeMillis() - started)
-                .put("message", if (info == null) "当前已是最新版本" else "v" + info.latest))
+            log.put(JSONObject().put("source", "Pgyer").put("ok", true).put("ms", System.currentTimeMillis() - started)
+                .put("message", if (info == null) "You're on the latest version" else "v" + info.latest))
         } catch (e: Exception) {
             Diag.error("Update", "Pgyer check failed", e)
-            log.put(JSONObject().put("source", "蒲公英").put("ok", false).put("ms", System.currentTimeMillis() - started)
+            log.put(JSONObject().put("source", "Pgyer").put("ok", false).put("ms", System.currentTimeMillis() - started)
                 .put("message", e.message?.take(160) ?: e.javaClass.simpleName))
         }
         Prefs.setUpdateInfo(ctx, info?.let { toJson(it).toString() } ?: "")
@@ -319,7 +319,7 @@ object Updater {
             val list = if (raw is JSONArray) (0 until raw.length()).map { raw.optString(it) } else raw.toString().split('\n', ',')
             val clean = list.map { it.trim() }.filter { it.isNotEmpty() }
             clean.forEach { require(it.startsWith("https://")) { "镜像地址需要以 https:// 开头：$it" } }
-            require(clean.size <= 10) { "最多填写 10 个镜像" }
+            require(clean.size <= 10) { "Up to 10 mirrors" }
             Prefs.setUpdateMirrors(ctx, if (input.optBoolean("resetMirrors")) null else clean.joinToString("\n"))
         }
         if (input.has("autoDownload")) {

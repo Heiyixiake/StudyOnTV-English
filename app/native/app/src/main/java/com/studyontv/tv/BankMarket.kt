@@ -25,7 +25,7 @@ object BankMarket {
         JSONObject(store.get(STORE_KEY, "{}")).optJSONArray("items") ?: JSONArray()
 
     fun settings(store: LocalStore): JSONArray = JSONArray().apply {
-        put(JSONObject().put("name", "官方题库").put("url", DEFAULT_INDEX).put("official", true))
+        put(JSONObject().put("name", "Official banks").put("url", DEFAULT_INDEX).put("official", true))
         val custom = saved(store)
         for (i in 0 until custom.length()) put(custom.getJSONObject(i))
     }
@@ -37,11 +37,11 @@ object BankMarket {
     fun addSource(store: LocalStore, name: String, url: String): JSONObject {
         val cleanUrl = validate(url).toString()
         // 面板只让填地址，名称就取主机名，列表里好认
-        val cleanName = name.trim().ifEmpty { URL(cleanUrl).host ?: "自定义题库源" }.take(40)
+        val cleanName = name.trim().ifEmpty { URL(cleanUrl).host ?: "Custom bank sources" }.take(40)
         val items = saved(store)
         if (settings(store).let { all -> (0 until all.length()).any { all.getJSONObject(it).optString("url") == cleanUrl } })
-            throw IllegalArgumentException("这个地址已经添加过了")
-        require(items.length() < 20) { "最多添加 20 个题库源" }
+            throw IllegalArgumentException("This URL has already been added")
+        require(items.length() < 20) { "You can add up to 20 bank sources" }
         items.put(JSONObject().put("name", cleanName).put("url", cleanUrl))
         persist(store, items)
         return JSONObject().put("sources", settings(store))
@@ -78,7 +78,7 @@ object BankMarket {
                     banks.put(JSONObject(bank.toString()).put("source", name))
                 }
             } catch (e: Exception) {
-                failed.put(JSONObject().put("source", name).put("message", e.message ?: "拉取失败"))
+                failed.put(JSONObject().put("source", name).put("message", e.message ?: "Fetch failed"))
             }
         }
         return JSONObject().put("sources", sources).put("banks", banks).put("failed", failed)
@@ -90,17 +90,17 @@ object BankMarket {
         return try {
             if (text.trimStart().startsWith("[")) JSONArray(text) else JSONObject(text)
         } catch (e: Exception) {
-            throw IllegalArgumentException("这个地址返回的不是题库 JSON")
+            throw IllegalArgumentException("This URL didn't return bank JSON")
         }
     }
 
     private fun validate(raw: String): URL {
-        LocalOnlyGuard.requireLocalUrl(raw, "题库源")
+        LocalOnlyGuard.requireLocalUrl(raw, "Bank source")
         val url = URL(raw.trim())
-        require(url.userInfo == null) { "地址里不能带用户名密码" }
-        require(url.toString().length <= 2048) { "地址太长" }
+        require(url.userInfo == null) { "The URL can't contain a username or password" }
+        require(url.toString().length <= 2048) { "URL is too long" }
         val ok = url.protocol == "https" || (url.protocol == "http" && isLocal(url.host))
-        require(ok) { "公网地址必须用 https；局域网地址可以用 http" }
+        require(ok) { "Public URLs must use https. LAN addresses can use http." }
         return url
     }
 
@@ -142,7 +142,7 @@ object BankMarket {
                 last = e
             }
         }
-        throw IllegalArgumentException(last?.message ?: "下载失败")
+        throw IllegalArgumentException(last?.message ?: "Download failed")
     }
 
     private fun download(raw: String): String {
@@ -158,14 +158,14 @@ object BankMarket {
                 connection.setRequestProperty("User-Agent", "StudyOnTV/${BuildConfig.VERSION_NAME}")
                 code = connection.responseCode
                 if (code !in listOf(301, 302, 303, 307, 308)) break
-                require(redirects++ < 5) { "重定向次数过多" }
+                require(redirects++ < 5) { "Too many redirects" }
                 val loc = connection.getHeaderField("Location") ?: break
                 val next = validate(URL(current, loc).toString())
                 connection.disconnect()
                 current = next
                 connection = current.openConnection() as HttpURLConnection
             }
-            require(code in 200..299) { "服务器返回 HTTP $code" }
+            require(code in 200..299) { "The server returned HTTP $code" }
             connection.inputStream.use { input ->
                 val buffer = ByteArrayOutputStream()
                 val chunk = ByteArray(16 * 1024)
@@ -173,14 +173,14 @@ object BankMarket {
                     val read = input.read(chunk)
                     if (read < 0) break
                     buffer.write(chunk, 0, read)
-                    require(buffer.size() <= MAX_BYTES) { "题库文件超过 20 MB" }
+                    require(buffer.size() <= MAX_BYTES) { "The bank file exceeds 20 MB" }
                 }
                 buffer.toString("UTF-8").removePrefix("﻿").trim()
             }
         } catch (e: IllegalArgumentException) {
             throw e
         } catch (e: Exception) {
-            throw IllegalArgumentException("下载失败：${e.message ?: e.javaClass.simpleName}")
+            throw IllegalArgumentException("Download failed: ${e.message ?: e.javaClass.simpleName}")
         } finally {
             connection.disconnect()
         }

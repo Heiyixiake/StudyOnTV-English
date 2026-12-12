@@ -47,7 +47,7 @@ object AdminAuth {
 
     @Synchronized
     fun setPassword(context: Context, value: String) {
-        require(value.length in 6..64) { "管理密码需要 6–64 位" }
+        require(value.length in 6..64) { "Admin password must be 6-64 characters" }
         val salt = ByteArray(16).also { random.nextBytes(it) }
         prefs(context).edit()
             .putString("salt", MediaStore.encodeBase64(salt))

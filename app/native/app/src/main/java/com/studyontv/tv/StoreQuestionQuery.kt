@@ -22,7 +22,7 @@ internal fun LocalStore.answeredImpl(id: String, correct: Boolean, child: String
 }
 
 internal fun LocalStore.idsInBankImpl(bank: String): List<String> {
-    require(bank.isNotBlank()) { "请选择题库" }
+    require(bank.isNotBlank()) { "Select a bank" }
     val ids = mutableListOf<String>()
     readableDatabase.rawQuery("SELECT id FROM questions WHERE bank=?", arrayOf(bank)).use { cursor ->
         while (cursor.moveToNext()) ids.add(cursor.getString(0))
@@ -264,7 +264,7 @@ internal fun LocalStore.readQuestions(sql: String, args: Array<String>): JSONArr
                 .put("tip", c.getString(c.getColumnIndexOrThrow("tip")) ?: "")
                 .put("subject", c.getString(c.getColumnIndexOrThrow("subject")) ?: "")
                 .put("level", c.getString(c.getColumnIndexOrThrow("level")) ?: "")
-                .put("bank", (c.getString(c.getColumnIndexOrThrow("bank")) ?: "").ifBlank { item.optString("bank").ifBlank { "默认题库" } })
+                .put("bank", (c.getString(c.getColumnIndexOrThrow("bank")) ?: "").ifBlank { item.optString("bank").ifBlank { "Default bank" } })
                 .put("enabled", c.getInt(c.getColumnIndexOrThrow("enabled")) != 0)
                 .put("stats", JSONObject().put("presented", c.getInt(c.getColumnIndexOrThrow("presented")))
                     .put("answered", c.getInt(c.getColumnIndexOrThrow("answered_count")))
@@ -354,7 +354,7 @@ internal fun LocalStore.questionMetaImpl(child: String): JSONObject {
     ).use { c ->
         while (c.moveToNext()) {
             total++
-            (c.getString(0) ?: "").ifBlank { "默认题库" }.let { banks.add(it) }
+            (c.getString(0) ?: "").ifBlank { "Default bank" }.let { banks.add(it) }
             (c.getString(1) ?: "").takeIf { it.isNotBlank() }?.let { subjects.add(it) }
             (c.getString(2) ?: "").takeIf { it.isNotBlank() }?.let { levels.add(it) }
             if (c.getInt(3) != 0) enabled++

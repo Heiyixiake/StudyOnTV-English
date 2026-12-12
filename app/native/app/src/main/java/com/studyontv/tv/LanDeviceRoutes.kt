@@ -65,7 +65,7 @@ internal fun LanServer.registerDeviceRoutes() {
     router.post("/api/password") { ctx ->
         val input = JSONObject(ctx.body)
         if (!AdminAuth.verify(context, input.optString("current"))) {
-            return@post json(ctx, 403, err("wrong_password").put("message", "当前密码不正确，连续错误 5 次后需等待一分钟"))
+            return@post json(ctx, 403, err("wrong_password").put("message", "The current password is incorrect. After 5 wrong attempts you'll need to wait a minute."))
         }
         AdminAuth.setPassword(context, input.optString("password"))
         val newToken = AdminAuth.issueSession(remember = false, context = context)
@@ -78,15 +78,15 @@ internal fun LanServer.registerDeviceRoutes() {
     router.post("/api/remote") { ctx ->
         val parent = ctx.parent
         val control = ctx.integration?.control == true
-        if (!parent && !control) return@post json(ctx, 403, err("forbidden").put("message", "请先用管理密码登录"))
+        if (!parent && !control) return@post json(ctx, 403, err("forbidden").put("message", "Log in with the admin password first"))
         val input = JSONObject(ctx.body.ifEmpty { "{}" })
         val action = input.optString("action")
-        require(!input.has("untilShutdown") || input.get("untilShutdown") is Boolean) { "untilShutdown 需要为布尔值" }
+        require(!input.has("untilShutdown") || input.get("untilShutdown") is Boolean) { "untilShutdown must be a boolean" }
         val untilShutdown = input.optBoolean("untilShutdown")
-        require(!untilShutdown || action == "unlock") { "只有临时解锁支持到本次关机" }
+        require(!untilShutdown || action == "unlock") { "Only temporary unlock can last until shutdown" }
         if (untilShutdown && input.has("minutes")) {
             require(input.get("minutes") is Number && input.getDouble("minutes") == 0.0) {
-                "到本次关机的分钟数必须为 0 或省略"
+                "Minutes until shutdown must be 0 or omitted"
             }
         }
         if (action == "clear_extra") {
@@ -97,7 +97,7 @@ internal fun LanServer.registerDeviceRoutes() {
         }
         if (action == "credit") {
             val value = input.getDouble("minutes")
-            require(value.isFinite() && value == value.toInt().toDouble()) { "调整时长需要整数分钟" }
+            require(value.isFinite() && value == value.toInt().toDouble()) { "The duration adjustment must be a whole number of minutes" }
         }
         val status = DeviceRuntime.learning.remote(action, input.optInt("minutes"),
             if (parent) "panel" else "integration", untilShutdown)
@@ -108,7 +108,7 @@ internal fun LanServer.registerDeviceRoutes() {
     router.post("/api/reminder") { ctx ->
         val parent = ctx.parent
         val control = ctx.integration?.control == true
-        if (!parent && !control) return@post json(ctx, 403, err("forbidden").put("message", "请先用管理密码登录"))
+        if (!parent && !control) return@post json(ctx, 403, err("forbidden").put("message", "Log in with the admin password first"))
         val input = JSONObject(ctx.body.ifEmpty { "{}" })
         val req = ReminderOverlay.normalizeRequest(
             input.optString("message"),
@@ -129,7 +129,7 @@ internal fun LanServer.registerDeviceRoutes() {
         val input = JSONObject(ctx.body.ifEmpty { "{}" })
         val read = input.optBoolean("read", true)
         val control = input.optBoolean("control", false)
-        if (!read && !control) return@post json(ctx, 200, err("bad_scope").put("message", "至少选择只读或控制中的一种权限"))
+        if (!read && !control) return@post json(ctx, 200, err("bad_scope").put("message", "Select at least read-only or control"))
         val token = IntegrationAuth.issue(context, read, control)
         json(ctx, 200, JSONObject().put("token", token).put("integration", IntegrationAuth.state(context)))
     }
@@ -208,7 +208,7 @@ internal fun LanServer.registerDeviceRoutes() {
         try {
             json(ctx, 200, DesktopMode.setEnabled(context, enabled))
         } catch (e: Exception) {
-            json(ctx, 500, err(e.message ?: "切换电视桌面失败"))
+            json(ctx, 500, err(e.message ?: "Failed to switch the TV launcher"))
         }
     }
     router.post("/api/device/desktop/choose") { ctx ->
@@ -227,7 +227,7 @@ internal fun LanServer.registerDeviceRoutes() {
     }
     router.put("/api/device") { ctx ->
         val name = JSONObject(ctx.body).optString("name").trim()
-        require(name.length in 1..32) { "设备名称需要 1–32 个字" }
+        require(name.length in 1..32) { "Device names must be 1-32 characters" }
         Prefs.setDeviceName(context, name)
         json(ctx, 200, JSONObject().put("ok", true).put("name", name))
     }

@@ -51,7 +51,7 @@ internal fun GateService.trackCapabilityImpl(monitoring: Boolean, now: Long) {
         if (capabilityMissingNotified) {
             capabilityMissingNotified = false
             try { (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(1006) } catch (_: Exception) { }
-            Diag.info("Gate", "监控权限已恢复，清除「缺少权限」提示")
+            Diag.info("Gate", "Monitoring permissions restored; cleared the “Missing permissions” notice")
         }
         return
     }
@@ -59,7 +59,7 @@ internal fun GateService.trackCapabilityImpl(monitoring: Boolean, now: Long) {
     if (capabilityMissingNotified || now - capabilityMissingSince < GateService.CAPABILITY_GRACE_MS) return
     if (!Prefs.onboarded(this)) return
     capabilityMissingNotified = true
-    Diag.warn("Gate", "no capability: 悬浮窗/无障碍/使用情况访问全部缺失 → 计时与拦截都不会生效，已提示家长")
+    Diag.warn("Gate", "no capability: overlay/accessibility/usage-access all missing -> timers and blocking won't work; parent has been notified")
     try {
         val loc = AppLocale.wrap(this)
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager

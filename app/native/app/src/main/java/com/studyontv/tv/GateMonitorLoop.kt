@@ -215,7 +215,7 @@ internal fun GateService.recoverWatchGapImpl() {
     val gap = WatchGap.recoverMs(beat.elapsed, beat.uptime, SystemClock.elapsedRealtime(), SystemClock.uptimeMillis())
     if (gap <= 0L) return
     DeviceRuntime.learning.consumeRecovered(gap)
-    Diag.warn("Gate", "进程被杀期间补算观看时长 ${gap / 1000} 秒（上次心跳 ${(System.currentTimeMillis() - beat.at) / 1000} 秒前）")
+    Diag.warn("Gate", "Added ${gap / 1000}s of viewing time after the process was killed (last heartbeat ${(System.currentTimeMillis() - beat.at) / 1000}s ago)")
 }
 
 /** 确保 Gate 真的被弹出来（issue #110 / #122 / ST-002 / ST-101）。 */
@@ -261,7 +261,7 @@ internal fun GateService.ensureGateVisibleImpl(state: GateTickState) {
         lastGateErrorAt = -1L
     }
     if (Foreground.learningActivity() != null && !state.floatingCoexist) {
-        if (gateFailures > 0) Diag.info("Gate", "gate 已由全屏学习页展示，重置 $gateFailures 次失败记录")
+        if (gateFailures > 0) Diag.info("Gate", "Gate already shown by the full-screen study page; reset $gateFailures failure records")
         gateFailures = 0
         lastGateError = ""
         lastGateErrorAt = -1L
@@ -326,15 +326,15 @@ internal fun GateService.openFullscreenGateImpl(gateReason: String, forced: Bool
     val now = SystemClock.elapsedRealtime()
     val power = getSystemService(Context.POWER_SERVICE) as PowerManager
     if (!GatePresentation.fullscreenLaunchAllowed(power.isInteractive, screenOn, shuttingDown, now, powerExitUntil)) {
-        Diag.info("Gate", "跳过全屏学习页拉起（关机或电源键退让期 interactive=${power.isInteractive} screenOn=$screenOn shuttingDown=$shuttingDown）")
+        Diag.info("Gate", "Skipped launching the full-screen study page (shutdown or power-key grace period interactive=${power.isInteractive} screenOn=$screenOn shuttingDown=$shuttingDown)")
         false
     } else {
         lastFallbackActivityAt = now
         startActivity(Intent(this, GateActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             .putExtra("reason", gateReason))
-        Diag.info("Gate", if (forced) "家长已开启强制全屏学习页，跳过悬浮窗 reason=$gateReason"
-        else "悬浮窗可能被视频层压住（探针权限+正在播放视频），改用全屏学习页 reason=$gateReason")
+        Diag.info("Gate", if (forced) "Parent enabled the forced full-screen study page; skipped the overlay reason=$gateReason"
+        else "The overlay may be hidden behind the video layer (probe permission + video playing); switching to the full-screen study page reason=$gateReason")
         true
     }
 } catch (e: Exception) {

@@ -176,7 +176,7 @@ internal object SpeechAudioPlayer {
                     if (request == SpeechReader.currentGeneration()) {
                         SpeechReader.markSpeaking(false); player = null
                     }
-                    onFailed("player-error", "音频无法播放（what=$what extra=$extra），请检查网络或改用朗读")
+                    onFailed("player-error", "Can't play the audio (what=$what extra=$extra). Check your network or switch to read-aloud.")
                     true
                 }
                 prepareAsync()
@@ -185,7 +185,7 @@ internal object SpeechAudioPlayer {
             player?.release(); player = null
             onFailed(
                 e.javaClass.simpleName,
-                "音频无法播放（${e.javaClass.simpleName} ${e.message?.take(80).orEmpty()}），请检查网络或改用朗读"
+                "Can't play the audio (${e.javaClass.simpleName} ${e.message?.take(80).orEmpty()}). Check your network or switch to read-aloud."
             )
         }
     }
@@ -215,7 +215,7 @@ internal object SpeechAudioPlayer {
                 // DeepSeek 返回 WAV：自己解析 PCM 并归一化响度，再用 AudioTrack 直接在内存播放，绕开华为等设备 MediaPlayer 兼容问题
                 val pcm = if (mode == "deepseek") WavAudio.parse(bytes)?.let { WavAudio.normalizePcm(it) } else null
                 if (mode == "deepseek" && pcm == null && !WavAudio.isWave(bytes)) {
-                    throw IllegalStateException("云端朗读返回的不是音频：${CloudSpeechProviders.bodySnippet(bytes)}")
+                    throw IllegalStateException("Cloud speech didn't return audio: ${CloudSpeechProviders.bodySnippet(bytes)}")
                 }
                 if (pcm != null) {
                     main.post {
@@ -278,7 +278,7 @@ internal object SpeechAudioPlayer {
                 if (SpeechReader.currentGeneration() != request) return@execute
                 val errMsg = (e.message ?: e.javaClass.simpleName).take(120)
                 Diag.warn("Speech", "cloud synth failed mode=$mode ${e.javaClass.simpleName}: $errMsg, fallback to system")
-                val cloudNotice = if (errMsg.startsWith("DeepSeek") || errMsg.startsWith("云端")) errMsg else "云端朗读失败：$errMsg"
+                val cloudNotice = if (errMsg.startsWith("DeepSeek") || errMsg.startsWith("Cloud")) errMsg else "Cloud speech failed: $errMsg"
                 SpeechReader.notify(false, mode, "cloud-unavailable", language, "", true, cloudNotice, request)
                 main.post {
                     if (SpeechReader.currentGeneration() != request) return@post

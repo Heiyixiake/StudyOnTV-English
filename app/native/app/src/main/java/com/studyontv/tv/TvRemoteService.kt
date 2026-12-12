@@ -66,7 +66,7 @@ internal object TvRemoteService {
         store.get(KV_PORT, DEFAULT_PORT.toString()).toIntOrNull()?.takeIf { it in 1024..65535 } ?: DEFAULT_PORT
 
     fun savePort(store: LocalStore, port: Int) {
-        require(port in 1024..65535) { "ADB 端口需在 1024–65535 之间" }
+        require(port in 1024..65535) { "The ADB port must be between 1024 and 65535" }
         store.set(KV_PORT, port.toString())
     }
 
@@ -107,7 +107,7 @@ internal object TvRemoteService {
     }
 
     fun sendKey(context: Context, store: LocalStore, keyCode: Int): JSONObject {
-        require(keyCode in ALLOWED_KEYCODES) { "不支持的遥控器按键：$keyCode" }
+        require(keyCode in ALLOWED_KEYCODES) { "Unsupported remote key: $keyCode" }
         val port = savedPort(store)
         // 音量加减/静音优先走常驻快速通道（保留 CEC/硬件按键兼容），未连 ADB 时秒回退系统 AudioManager
         if (keyCode == 24 || keyCode == 25 || keyCode == 164) {
@@ -126,7 +126,7 @@ internal object TvRemoteService {
     }
 
     fun tap(context: Context, store: LocalStore, xRatio: Double, yRatio: Double): JSONObject {
-        require(xRatio in 0.0..1.0 && yRatio in 0.0..1.0) { "点击坐标超出屏幕范围" }
+        require(xRatio in 0.0..1.0 && yRatio in 0.0..1.0) { "The tap coordinates are outside the screen" }
         val port = savedPort(store)
         val (w, h) = queryScreenSize(context, port)
         val px = (xRatio * w).toInt().coerceIn(0, w - 1)
@@ -146,7 +146,7 @@ internal object TvRemoteService {
         y2: Double,
         durationMs: Int
     ): JSONObject {
-        require(x1 in 0.0..1.0 && y1 in 0.0..1.0 && x2 in 0.0..1.0 && y2 in 0.0..1.0) { "滑动坐标超出范围" }
+        require(x1 in 0.0..1.0 && y1 in 0.0..1.0 && x2 in 0.0..1.0 && y2 in 0.0..1.0) { "The swipe coordinates are out of range" }
         val port = savedPort(store)
         val (w, h) = queryScreenSize(context, port)
         val sx = (x1 * w).toInt().coerceIn(0, w - 1)
@@ -163,8 +163,8 @@ internal object TvRemoteService {
     /** 发送文字到当前电视输入框：纯 ASCII 直接 input text；含中文/表情写入本机剪贴板后发 KEYCODE_PASTE。 */
     fun sendText(context: Context, store: LocalStore, raw: String, submit: Boolean): JSONObject {
         val text = raw.replace("\r", "").replace("\n", " ").trim()
-        require(text.isNotEmpty()) { "请输入要发送的文字" }
-        require(text.length <= 500) { "单次发送文字不能超过 500 字" }
+        require(text.isNotEmpty()) { "Enter the text to send" }
+        require(text.length <= 500) { "You can send at most 500 characters at a time" }
         val pureAscii = text.all { it.code in 0x20..0x7E }
         if (pureAscii) {
             val escaped = encodeAsciiForInputText(text)
@@ -198,11 +198,11 @@ internal object TvRemoteService {
             "force-stop" -> {
                 val pkg = validatePackage(packageName)
                 require(pkg != context.packageName && pkg != "android" && pkg != "com.android.systemui") {
-                    "为防止失控，不允许强停系统核心或题了个题本身"
+                    "To prevent lockout, force-stopping core system apps or StudyOnTV itself isn't allowed"
                 }
                 exec(context, store, "am force-stop $pkg", 6_000)
             }
-            else -> throw IllegalArgumentException("不支持的遥控指令：$action")
+            else -> throw IllegalArgumentException("Unsupported remote command: $action")
         }
         return JSONObject().put("ok", true)
     }
@@ -212,15 +212,15 @@ internal object TvRemoteService {
         val rawPng = try {
             Base64.decode(b64, Base64.DEFAULT)
         } catch (e: Exception) {
-            throw IllegalStateException("截屏解码失败，请重试", e)
+            throw IllegalStateException("Couldn't decode the screenshot. Please try again.", e)
         }
-        if (rawPng.size < 64) throw IllegalStateException("截屏数据为空，可能处于受保护画面")
+        if (rawPng.size < 64) throw IllegalStateException("The screenshot is empty - the screen may be protected")
 
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(rawPng, 0, rawPng.size, bounds)
         val origW = bounds.outWidth
         val origH = bounds.outHeight
-        if (origW <= 0 || origH <= 0) throw IllegalStateException("无法解析电视画面")
+        if (origW <= 0 || origH <= 0) throw IllegalStateException("Can't parse the TV screen")
         cachedSize = origW to origH
 
         var sample = 1
@@ -228,7 +228,7 @@ internal object TvRemoteService {
         val decoded = BitmapFactory.decodeByteArray(
             rawPng, 0, rawPng.size,
             BitmapFactory.Options().apply { inSampleSize = sample }
-        ) ?: throw IllegalStateException("无法解码电视画面")
+        ) ?: throw IllegalStateException("Can't decode the TV screen")
 
         val scaled = if (maxOf(decoded.width, decoded.height) > SCREENSHOT_MAX_DIM) {
             val scale = SCREENSHOT_MAX_DIM.toFloat() / maxOf(decoded.width, decoded.height)
@@ -254,7 +254,7 @@ internal object TvRemoteService {
 
     internal fun validatePackage(raw: String): String {
         val pkg = raw.trim()
-        require(pkg.length in 3..200 && PACKAGE_RE.matches(pkg)) { "无效的应用包名" }
+        require(pkg.length in 3..200 && PACKAGE_RE.matches(pkg)) { "Invalid app package name" }
         return pkg
     }
 
@@ -375,7 +375,7 @@ internal object TvRemoteService {
                 }
             }
         }
-        throw lastErr ?: IllegalStateException("本机 ADB 执行失败")
+        throw lastErr ?: IllegalStateException("Local ADB command failed")
     }
 
     private fun ensureConnected(context: Context, port: Int): LocalAdbClient {
@@ -389,7 +389,7 @@ internal object TvRemoteService {
                     port = port,
                     onWaitingApproval = {
                         lastState = "waiting_approval"
-                        lastMessage = "请在电视/平板屏幕上点「一律允许」"
+                        lastMessage = "Tap “Always allow” on the TV/tablet screen"
                     }
                 )
                 client = created
@@ -400,11 +400,11 @@ internal object TvRemoteService {
                 created
             } catch (e: LocalAdbClient.Companion.WaitingApprovalException) {
                 lastState = "waiting_approval"
-                lastMessage = e.message ?: "请在屏幕上点「一律允许」"
+                lastMessage = e.message ?: "Tap “Always allow” on the screen"
                 throw e
             } catch (e: Exception) {
                 lastState = "disconnected"
-                lastMessage = "未检测到本机无线 ADB（端口 $port），请先开启网络调试"
+                lastMessage = "Wireless ADB wasn't detected on this device (port $port). Enable network debugging first."
                 throw e
             }
         }

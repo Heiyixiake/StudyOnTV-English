@@ -31,11 +31,11 @@ internal object GradingClient {
     fun checkEndpoint(raw: String, localOnly: Boolean = LocalOnlyGuard.enabled): URL {
         val trimmed = raw.trim()
         val url = try { URL(trimmed) } catch (_: Exception) { throw IllegalArgumentException("请填写完整的接口地址，例如 https://api.deepseek.com/v1") }
-        require(url.userInfo == null && url.ref == null && url.host.isNotEmpty()) { "接口地址格式不正确" }
+        require(url.userInfo == null && url.ref == null && url.host.isNotEmpty()) { "The endpoint URL format is invalid" }
         if (localOnly && !LocalOnlyGuard.isLocalUrl(trimmed)) {
-            throw IllegalArgumentException("仅本地隐私版（EU Local-Only）仅允许连接局域网或本机的 AI 服务（如局域网 Ollama）")
+            throw IllegalArgumentException("EU Local-Only build: only AI services on this device or the local network are allowed (e.g. Ollama on your LAN)")
         }
-        require(url.protocol == "https" || (url.protocol == "http" && privateHost(url.host))) { "公网接口需要使用 HTTPS；http 只允许局域网地址（如本地 Ollama）" }
+        require(url.protocol == "https" || (url.protocol == "http" && privateHost(url.host))) { "Public endpoints must use HTTPS. http is only allowed for LAN addresses (e.g. local Ollama)." }
         return url
     }
 
@@ -57,7 +57,7 @@ internal object GradingClient {
     fun hostOf(raw: String): String = try { URL(raw).host ?: "" } catch (_: Exception) { "invalid-url" }
 
     fun validateTemperature(value: Double): Double {
-        require(value.isFinite() && value in 0.0..2.0) { "温度需要在 0–2 之间" }
+        require(value.isFinite() && value in 0.0..2.0) { "Temperature must be between 0 and 2" }
         return value
     }
 
@@ -121,7 +121,7 @@ internal object GradingClient {
         val host = hostOf(url)
         val method = if (body == null) "GET" else "POST"
         fun elapsed() = System.currentTimeMillis() - started
-        LocalOnlyGuard.requireLocalUrl(url, "AI 服务（如局域网 Ollama）")
+        LocalOnlyGuard.requireLocalUrl(url, "AI service (e.g. Ollama on your LAN)")
         val connection = URL(url).openConnection() as HttpURLConnection
         var responded = false
         try {
@@ -142,7 +142,7 @@ internal object GradingClient {
                 while (input.read(buf).also { n = it } >= 0) {
                     if (out.size() + n > 2_000_000) {
                         Diag.warn("AI", "$method $host response too large bytes>${out.size()} elapsed=${elapsed()}ms")
-                        throw ApiError("响应过大")
+                        throw ApiError("Response is too large")
                     }
                     out.write(buf, 0, n)
                 }
@@ -157,26 +157,26 @@ internal object GradingClient {
             Diag.info("AI", "$method $host http=$code elapsed=${elapsed()}ms bytes=${bytes.size}")
             return try { JSONObject(text) } catch (_: Exception) {
                 Diag.warn("AI", "$method $host not-json elapsed=${elapsed()}ms")
-                throw ApiError("返回内容不是 JSON，请确认地址是 OpenAI 兼容接口")
+                throw ApiError("The response isn't JSON. Make sure the URL points to an OpenAI-compatible endpoint.")
             }
         } catch (e: ApiError) {
             throw e
         } catch (e: UnknownHostException) {
             Diag.warn("AI", "$method $host failed=${e.javaClass.simpleName} elapsed=${elapsed()}ms")
-            throw ApiError("无法解析域名，请检查网络或地址")
+            throw ApiError("Can't resolve the domain. Check your network or the URL.")
         } catch (e: SocketTimeoutException) {
             val connectStage = !responded && e.message.orEmpty().contains("connect", ignoreCase = true)
             Diag.warn("AI", "$method $host failed=${e.javaClass.simpleName} stage=${if (connectStage) "connect" else "read"} elapsed=${elapsed()}ms timeout=${timeout}ms")
             throw ApiError(if (connectStage)
-                "连接 $host 超时（20 秒），电视可能访问不到这个地址。请确认电视能上网，或用手机热点对比一次"
+                "Timed out connecting to $host (20s). The TV may not be able to reach this address. Check that the TV has internet, or compare using a phone hotspot."
             else
-                "已连上 $host，但 ${timeout / 1000} 秒内没有返回内容，模型可能过慢或服务限流")
+                "Connected to $host, but nothing came back within ${timeout / 1000}s. The model may be too slow or the service is rate limiting.")
         } catch (e: ConnectException) {
             Diag.warn("AI", "$method $host failed=${e.javaClass.simpleName} elapsed=${elapsed()}ms detail=${e.message.orEmpty().take(120)}")
-            throw ApiError("无法连接 $host（${e.message?.take(60)}）")
+            throw ApiError("Can't connect to $host (${e.message?.take(60)})")
         } catch (e: SSLException) {
             Diag.warn("AI", "$method $host failed=${e.javaClass.simpleName} elapsed=${elapsed()}ms detail=${e.message.orEmpty().take(120)}")
-            throw ApiError("HTTPS 握手失败，设备系统可能太旧：${e.message?.take(60)}")
+            throw ApiError("HTTPS handshake failed; the device's system may be too old: ${e.message?.take(60)}")
         } catch (e: IOException) {
             Diag.warn("AI", "$method $host failed=${e.javaClass.simpleName} elapsed=${elapsed()}ms detail=${e.message.orEmpty().take(160)}")
             throw e
@@ -188,26 +188,26 @@ internal object GradingClient {
         val lower = detail.lowercase(Locale.US)
         return when {
             code == 402 || lower.contains("insufficient balance") || lower.contains("insufficient_quota") || lower.contains("exceeded your current quota") ->
-                "账户余额不足，请先到服务商平台充值后再试"
+                "Your account balance is too low. Top up with the provider first, then try again."
             code == 401 || code == 403 || lower.contains("invalid_api_key") || lower.contains("incorrect api key") || lower.contains("authentication fails") ->
-                "API Key 无效或没有权限，请检查密钥是否填写正确"
+                "The API key is invalid or unauthorized. Check that it was entered correctly."
             code == 404 || lower.contains("model_not_found") || lower.contains("does not exist") ->
-                "接口地址或模型名称不存在（HTTP $code），请检查接口地址（如 /v1）与模型名称"
+                "The endpoint URL or model name doesn't exist (HTTP $code). Check the endpoint (e.g. /v1) and the model name."
             code == 429 || lower.contains("rate limit") || lower.contains("too many requests") ->
-                "请求过于频繁或触发限流，请稍后再试"
+                "Too many requests or the rate limit was reached. Please try again later."
             code == 400 && (
                 (lower.contains("messages.content.type") && lower.contains("'text'")) ||
-                    (lower.contains("image_url") && (lower.contains("not support") || lower.contains("unknown variant") || lower.contains("invalid") || lower.contains("非法"))) ||
+                    (lower.contains("image_url") && (lower.contains("not support") || lower.contains("unknown variant") || lower.contains("invalid") || lower.contains("Invalid"))) ||
                     lower.contains("does not support image") ||
                     lower.contains("vision is not supported")
                 ) ->
-                "当前所选模型不支持识图，请在 AI 设置里换用视觉模型，或关闭「支持识图（手写批改）」"
+                "The selected model can't read images. Switch to a vision model in AI settings, or turn off “Image support (handwriting grading)”."
             lower.contains("context length") || lower.contains("maximum context") ||
                 (lower.contains("token") && lower.contains("limit") && !lower.contains("max_tokens") && !lower.contains("max_completion_tokens")) ->
-                "输入内容过长，超出模型单次处理上限，请精简后再试"
+                "The input is too long for a single request. Please shorten it and try again."
             code in listOf(500, 502, 503, 504) || lower.contains("overloaded") || lower.contains("service unavailable") ->
-                "AI 服务暂时繁忙（HTTP $code），请稍后再试"
-            else -> "服务返回错误（HTTP $code）" + if (detail.isNotEmpty()) "：${detail.take(120)}" else ""
+                "The AI service is busy (HTTP $code). Please try again later."
+            else -> "The service returned an error (HTTP $code)" + if (detail.isNotEmpty()) "：${detail.take(120)}" else ""
         }
     }
 
@@ -215,7 +215,7 @@ internal object GradingClient {
     fun extractChatReply(envelope: JSONObject): ChatReply {
         val choice = envelope.optJSONArray("choices")?.optJSONObject(0)
         val message = choice?.optJSONObject("message")
-            ?: throw ApiError("返回格式不是 chat/completions")
+            ?: throw ApiError("The response isn't in chat/completions format")
         val finishReason = if (choice.isNull("finish_reason")) "" else choice.optString("finish_reason").trim()
         val content = if (message.isNull("content")) "" else message.optString("content").trim()
         val reasoning = listOf("reasoning_content", "reasoning").firstNotNullOfOrNull { key ->
@@ -223,12 +223,12 @@ internal object GradingClient {
         }.orEmpty()
         if (content.isEmpty()) {
             if (finishReason.equals("length", ignoreCase = true) || reasoning.isNotEmpty()) {
-                throw ApiError("模型思考内容过长，未输出题目正文，请减少单次出题数量或换用非思考模型")
+                throw ApiError("The model's reasoning was too long and it never produced the questions. Ask for fewer questions at a time or switch to a non-reasoning model.")
             }
-            throw ApiError("模型返回了空内容，请重试或更换模型")
+            throw ApiError("The model returned empty content. Try again or switch models.")
         }
         if (finishReason.equals("length", ignoreCase = true) && !hasValidJsonObject(content)) {
-            throw ApiError("模型输出被长度上限截断，JSON 不完整，请减少单次出题数量或换用非思考模型")
+            throw ApiError("The model's output was cut off by the length limit, so the JSON is incomplete. Ask for fewer questions at a time or switch to a non-reasoning model.")
         }
         return ChatReply(content, finishReason, reasoning.length)
     }
@@ -253,7 +253,7 @@ internal object GradingClient {
                 Diag.info("AI", "chat ${hostOf(url)} retry#$attempt $fallback model=$model")
             }
         }
-        val response = envelope ?: throw ApiError("模型没有返回结果")
+        val response = envelope ?: throw ApiError("The model returned no result")
         val reply = try {
             extractChatReply(response)
         } catch (e: ApiError) {
@@ -312,7 +312,7 @@ internal object GradingClient {
             findFirstJsonObject(match.groupValues[1])?.let { return it }
         }
         findFirstJsonObject(stripped)?.let { return it }
-        throw ApiError("模型没有按要求返回 JSON：" + stripped.ifEmpty { text }.take(80))
+        throw ApiError("The model didn't return JSON as requested: " + stripped.ifEmpty { text }.take(80))
     }
 
     private fun findFirstJsonObject(input: String): JSONObject? {

@@ -7,7 +7,7 @@ import kotlin.math.ceil
 import kotlin.math.min
 
 internal fun LearningEngine.continueFeedbackImpl(): JSONObject {
-    require(time.left("feedback_deadline") == 0L) { "请先等待解析倒计时结束" }
+    require(time.left("feedback_deadline") == 0L) { "Please wait for the explanation countdown to finish" }
     val reviewId = try {
         JSONObject(store.get("feedback_result").ifEmpty { "{}" })
             .optJSONObject("result")?.optString("reviewId").orEmpty()
@@ -36,7 +36,7 @@ internal fun LearningEngine.skipPendingImpl(): JSONObject {
     val id = round.optString("pendingReview")
     if (id.isEmpty()) return JSONObject().put("pending", false).put("status", status())
     store.review(id)?.let {
-        it.put("state", "skipped").put("feedback", "孩子选择先跳过，等待家长处理").put("skippedAt", store.clockReading().millis)
+        it.put("state", "skipped").put("feedback", "Your child chose to skip; waiting for the parent").put("skippedAt", store.clockReading().millis)
         store.saveReview(it)
     }
     round.remove("pendingReview")
@@ -48,12 +48,12 @@ internal fun LearningEngine.skipPendingImpl(): JSONObject {
 }
 
 internal fun LearningEngine.gradeImpl(reviewId: String, score: Double, feedback: String, source: String): JSONObject {
-    require(score.isFinite() && score in 0.0..100.0) { "分数需要在 0–100 之间" }
-    val review = store.review(reviewId) ?: throw IllegalArgumentException("待批题目不存在")
-    require(review.getString("state") != "skipped") { "这道题已被跳过，不再批改" }
+    require(score.isFinite() && score in 0.0..100.0) { "The score must be between 0 and 100" }
+    val review = store.review(reviewId) ?: throw IllegalArgumentException("The question awaiting grading doesn't exist")
+    require(review.getString("state") != "skipped") { "This question was skipped and won't be graded" }
     if (review.getString("state") == "graded") return review
     val reviewChild = review.optString("child", LocalStore.DEFAULT_CHILD)
-    require(store.childExists(reviewChild)) { "该题目所属的孩子档案已删除" }
+    require(store.childExists(reviewChild)) { "The child profile for this question was deleted" }
     val settings = JSONObject(store.get("grading_settings", "{}"))
     val threshold = settings.optDouble("passScore", 60.0)
     if (reviewChild != store.activeChild()) flushUsage()
@@ -65,10 +65,10 @@ internal fun LearningEngine.gradeImpl(reviewId: String, score: Double, feedback:
         store.withChild(reviewChild) {
             val quality = when { score < threshold -> 1; score >= 90 -> 5; score >= 75 -> 4; else -> 3 }
             val result = answer(review.getJSONObject("input"), score >= threshold, quality)
-            require(!result.has("error") && !result.has("blocked")) { "当前任务暂不可结算，请在可用时段重试" }
+            require(!result.has("error") && !result.has("blocked")) { "This task can't be settled right now. Try again during an allowed time window." }
             if (result.optBoolean("wrongAnswerNext")) {
                 result.put("reviewId", reviewId).put("tip", listOf(
-                    result.optString("tip"), "批改得分：$score 分", feedback.take(5000)
+                    result.optString("tip"), "Graded: $score points", feedback.take(5000)
                 ).filter { it.isNotBlank() }.joinToString("\n"))
                 // 零秒也保留批改反馈，页面重建后共用自动推进并确认通知，避免再次弹出旧批改。
                 saveHeldFeedback(result, review.getJSONObject("question"))
@@ -94,18 +94,18 @@ internal fun LearningEngine.answerImpl(input: JSONObject, verdict: Boolean?, qua
     val round = active() ?: return JSONObject().put("error", "round_missing")
     if (verdict == null && round.has("pendingReview")) return JSONObject().put("pending", true).put("reviewId", round.getString("pendingReview")).put("status", status())
     if (verdict == null && round.optJSONObject("question")?.optString("id")?.let { !store.questionExists(it) } == true) {
-        Diag.warn("Quiz", "作答的题目已被删除，重新出题")
+        Diag.warn("Quiz", "The question you answered was deleted. Starting a new one.")
         store.logEvent("answer_question_deleted", JSONObject().put("roundId", round.optString("id")))
-        val replaced = try { nextQuestion(round); true } catch (e: Exception) { Diag.warn("Quiz", "删题后无题可用: ${e.message}"); false }
+        val replaced = try { nextQuestion(round); true } catch (e: Exception) { Diag.warn("Quiz", "No questions left after deletion: ${e.message}"); false }
         if (replaced) store.set("active_round", round.toString())
         else for (key in listOf("active_round", "last_answer", "feedback_result", "feedback_deadline", "review_feedback")) store.set(key, "")
         put("quiz_generation", number("quiz_generation") + 1)
         val recovered = JSONObject().put("recovered", true).put("finished", false).put("correct", false)
             .put("correctIndices", JSONArray()).put("status", status())
-        if (!replaced) recovered.put("quizEmpty", true).put("quizEmptyMessage", "题库为空，请由家长添加题目")
+        if (!replaced) recovered.put("quizEmpty", true).put("quizEmptyMessage", "The bank is empty. Ask a parent to add questions.")
         return recovered
     }
-    require(input.getString("roundId") == round.getString("id") && input.getString("nonce") == round.getString("nonce")) { "题目已更新，请重新加载" }
+    require(input.getString("roundId") == round.getString("id") && input.getString("nonce") == round.getString("nonce")) { "The questions were updated. Please reload." }
     val st = status()
     val supervisionEnabled = store.config().optBoolean("supervisionEnabled", true)
     val voluntary = LearningEngine.isVoluntary(round, supervisionEnabled)
@@ -117,12 +117,12 @@ internal fun LearningEngine.answerImpl(input: JSONObject, verdict: Boolean?, qua
     val type = question.optString("type", "single")
     if (verdict == null && (type == "subjective" || input.optString("drawing").isNotEmpty())) {
         val rawDrawing = input.optString("drawing").trim()
-        require(input.optString("text").isNotBlank() || rawDrawing.isNotEmpty()) { "请先作答" }
+        require(input.optString("text").isNotBlank() || rawDrawing.isNotEmpty()) { "Please answer first" }
         require(
             rawDrawing.isEmpty() ||
                 MediaStore.isMediaPath(rawDrawing) ||
                 (rawDrawing.startsWith("data:image/png;base64,", ignoreCase = true) && rawDrawing.length <= 2_000_000)
-        ) { "手写图片格式不正确或过大" }
+        ) { "The handwriting image has an unsupported format or is too large" }
         val savedDrawing = when {
             rawDrawing.isEmpty() -> ""
             MediaStore.isMediaPath(rawDrawing) -> rawDrawing
@@ -134,7 +134,7 @@ internal fun LearningEngine.answerImpl(input: JSONObject, verdict: Boolean?, qua
         val id = UUID.randomUUID().toString()
         val review = JSONObject().put("id", id).put("state", "pending").put("ts", store.clockReading().millis)
             .put("child", store.activeChild())
-            .put("question", question).put("input", cleanInput).put("feedback", "等待批改")
+            .put("question", question).put("input", cleanInput).put("feedback", "Awaiting grading")
         val db = store.writableDatabase
         db.beginTransaction()
         try {
@@ -158,7 +158,7 @@ internal fun LearningEngine.answerImpl(input: JSONObject, verdict: Boolean?, qua
         rawText.isNotBlank() && (0 until accepted.length()).any { LearningEngine.matchesTextAnswer(rawText, accepted.getString(it)) }
     } else {
         val selections = input.getJSONArray("selections")
-        require(selections.length() > 0 && (0 until selections.length()).all { selections.getInt(it) in 0 until question.getJSONArray("a").length() }) { "请选择有效答案" }
+        require(selections.length() > 0 && (0 until selections.length()).all { selections.getInt(it) in 0 until question.getJSONArray("a").length() }) { "Please choose a valid answer" }
         indices(expected) == indices(selections)
     }
     val db = store.writableDatabase
@@ -233,11 +233,11 @@ internal fun LearningEngine.answerImpl(input: JSONObject, verdict: Boolean?, qua
             } else {
                 try { nextQuestion(round, afterWrong = refreshWrong) } catch (e: IllegalArgumentException) {
                     aborted = true
-                    Diag.warn("Quiz", "无法生成下一题，作废本轮: ${e.message}")
+                    Diag.warn("Quiz", "Couldn't create the next question; ending this round: ${e.message}")
                     store.logEvent("round_aborted", JSONObject().put("reason", "empty_bank").put("message", e.message ?: ""))
                     store.set("active_round", "")
                     put("quiz_generation", number("quiz_generation") + 1)
-                    result.put("quizEmpty", true).put("quizEmptyMessage", e.message ?: "题库为空，请由家长添加题目")
+                    result.put("quizEmpty", true).put("quizEmptyMessage", e.message ?: "The bank is empty. Ask a parent to add questions.")
                 }
             }
             if (!aborted) {

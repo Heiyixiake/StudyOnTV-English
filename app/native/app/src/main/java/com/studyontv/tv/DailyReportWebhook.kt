@@ -84,17 +84,17 @@ object DailyReportWebhook {
         if (input.has("enabled")) next.put("enabled", input.optBoolean("enabled", false))
         if (input.has("channel")) {
             val ch = input.optString("channel", "auto").trim().lowercase(Locale.US)
-            require(ch in DailyReportFormatter.CHANNELS) { "不支持的推送渠道" }
+            require(ch in DailyReportFormatter.CHANNELS) { "Unsupported push channel" }
             next.put("channel", ch)
         }
         if (input.has("hour")) {
             val h = input.optInt("hour", -1)
-            require(h in 0..23) { "推送小时需要在 0–23 之间" }
+            require(h in 0..23) { "The push hour must be between 0 and 23" }
             next.put("hour", h)
         }
         if (input.has("minute")) {
             val m = input.optInt("minute", -1)
-            require(m in 0..59) { "推送分钟需要在 0–59 之间" }
+            require(m in 0..59) { "The push minute must be between 0 and 59" }
             next.put("minute", m)
         }
         if (input.has("skipIfIdle")) next.put("skipIfIdle", input.optBoolean("skipIfIdle", false))
@@ -105,7 +105,7 @@ object DailyReportWebhook {
         if (input.optBoolean("clearSecret")) next.put("secret", "")
         if (input.optString("secret").isNotBlank()) {
             val sec = input.getString("secret").trim()
-            require(sec.length <= 256) { "加签密钥过长" }
+            require(sec.length <= 256) { "The signing secret is too long" }
             next.put("secret", sec)
         }
         val finalUrl = next.optString("url").trim()
@@ -131,7 +131,7 @@ object DailyReportWebhook {
         for (i in 0 until childrenArr.length()) {
             val c = childrenArr.optJSONObject(i) ?: continue
             val cid = c.optString("id")
-            val name = c.optString("name").ifBlank { "孩子${i + 1}" }
+            val name = c.optString("name").ifBlank { "Child ${i + 1}" }
             val start = store.startOfToday(cid)
             val stats = store.statsFor(start, store.nextDayStart(start, cid), cid)
             val summary = store.studySummary(cid)
@@ -159,7 +159,7 @@ object DailyReportWebhook {
     }
 
     private fun postJson(targetUrl: String, channel: String, payload: JSONObject) {
-        LocalOnlyGuard.requireLocalUrl(targetUrl, "学习日报推送服务")
+        LocalOnlyGuard.requireLocalUrl(targetUrl, "Study report push service")
         val parsed = URL(targetUrl)
         val conn = (if (LocalOnlyGuard.isLocalHost(parsed.host)) {
             parsed.openConnection(Proxy.NO_PROXY)
@@ -196,7 +196,7 @@ object DailyReportWebhook {
         val saved = rawSettings(store)
         val urlStr = if (draft.optBoolean("clearUrl")) draft.optString("url").trim()
         else draft.optString("url").trim().ifEmpty { saved.optString("url").trim() }
-        require(urlStr.isNotEmpty()) { "请先填写 Webhook 地址" }
+        require(urlStr.isNotEmpty()) { "Enter the webhook URL first" }
         val validated = DailyReportFormatter.validateUrl(urlStr)
         val channel = DailyReportFormatter.resolveChannel(
             draft.optString("channel").ifBlank { saved.optString("channel", "auto") },
@@ -215,7 +215,7 @@ object DailyReportWebhook {
             JSONObject()
                 .put("ok", true)
                 .put("channel", channel)
-                .put("message", "已推送今日学习日报")
+                .put("message", "Today's study report has been pushed")
                 .put("preview", DailyReportFormatter.renderText(report, markdown = false))
         } catch (e: Exception) {
             val msg = (e.message ?: e.javaClass.simpleName).take(160)
@@ -262,7 +262,7 @@ object DailyReportWebhook {
                             .put("lastSentDay", todayKey)
                             .put("lastAttemptAt", System.currentTimeMillis())
                             .put("ok", true).put("skipped", true)
-                            .put("message", "今日暂无学习与观看记录，已按设置跳过")
+                            .put("message", "No study or viewing records today, skipped as configured")
                             .toString()
                     )
                     Diag.info("DailyReport", "scheduled skipped (idle) day=$todayKey")
@@ -282,7 +282,7 @@ object DailyReportWebhook {
                         .put("lastSentDay", todayKey)
                         .put("lastAttemptAt", System.currentTimeMillis())
                         .put("ok", true).put("channel", channel)
-                        .put("message", "已推送 $todayKey 学习日报")
+                        .put("message", "Pushed the $todayKey study report")
                         .toString()
                 )
                 Diag.info("DailyReport", "scheduled ok day=$todayKey channel=$channel host=${validated.host}")

@@ -195,7 +195,7 @@ class LearningEngine(
     }
 
     private fun requireActiveChild(expectedChild: String?) {
-        require(expectedChild == null || expectedChild == store.activeChild()) { "正在使用的孩子已切换，请重新筛选题目" }
+        require(expectedChild == null || expectedChild == store.activeChild()) { "The active child has changed. Please filter the questions again." }
     }
 
     @Synchronized fun onExternalQuestionsRemoved(ids: Set<String>): Boolean = onExternalQuestionsRemovedImpl(ids)

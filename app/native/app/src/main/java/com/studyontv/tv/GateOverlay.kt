@@ -132,7 +132,7 @@ class GateOverlay(
         val view = web ?: run {
             val created = WebShell(context).createOrNull("about:blank")
             if (created == null) {
-                fail("webview-missing", "系统缺少 WebView 组件，无法显示悬浮学习页")
+                fail("webview-missing", "The system is missing the WebView component, so the floating study page can't be shown")
                 return false
             }
             created.addJavascriptInterface(Bridge(), "SOTVNative")
@@ -367,7 +367,7 @@ class GateOverlay(
             handler.post {
                 val allowed = try { DeviceRuntime.store.config().optBoolean("allowQuizUnlock", false) } catch (_: Throwable) { false }
                 if (!allowed) return@post
-                val prompt = "输入家长密码，验证后可临时解锁 ${DeviceBridge.QUIZ_UNLOCK_MINUTES} 分钟"
+                val prompt = "Enter the parent password to unlock temporarily for ${DeviceBridge.QUIZ_UNLOCK_MINUTES} minutes"
                 if (DeviceBridge.isTv(context) && attached) {
                     showInlineInput("", prompt, passwordMode = true)
                 } else {
@@ -383,7 +383,7 @@ class GateOverlay(
             return try {
                 AdminAuth.markVerified()
                 val status = DeviceRuntime.learning.remote("unlock", DeviceBridge.QUIZ_UNLOCK_MINUTES, "quiz")
-                Diag.info("Auth", "家长在悬浮管控层临时解锁 ${DeviceBridge.QUIZ_UNLOCK_MINUTES} 分钟")
+                Diag.info("Auth", "Parent unlocked temporarily for ${DeviceBridge.QUIZ_UNLOCK_MINUTES} minutes from the floating control layer")
                 GateService.hideGates()
                 GateService.refreshNow()
                 org.json.JSONObject().put("ok", true).put("status", status).toString()
@@ -394,7 +394,7 @@ class GateOverlay(
         }
         @JavascriptInterface fun askSettingsPassword() {
             handler.post {
-                val prompt = "输入管理密码，验证后可临时进入系统设置 2 分钟"
+                val prompt = "Enter the admin password to open system settings for 2 minutes"
                 if (DeviceBridge.isTv(context) && attached) {
                     showInlineInput("", prompt, passwordMode = true)
                 } else {
@@ -406,7 +406,7 @@ class GateOverlay(
         @JavascriptInterface fun settingsUnlock(value: String): String {
             if (!AdminAuth.verify(context, value)) return org.json.JSONObject().put("ok", false).put("error", "wrong").toString()
             SystemSettingsGuard.grant()
-            Diag.info("Auth", "家长在悬浮拦截层验证密码，临时放行系统设置 2 分钟")
+            Diag.info("Auth", "Parent verified the password on the floating guard layer - system settings allowed for 2 minutes")
             handler.post { hide() }
             GateService.hideGates()
             GateService.refreshNow()

@@ -12,7 +12,7 @@ internal fun LanServer.registerQuestionRoutes() {
             UsageTelemetrySummary.record(store, "bank_ai_generate")
             json(ctx, 200, generated)
         } catch (e: Exception) {
-            json(ctx, 200, err("generate_failed").put("message", e.message ?: "生成失败，请稍后重试"))
+            json(ctx, 200, err("generate_failed").put("message", e.message ?: "Generation failed. Please try again later."))
         }
     }
     router.get("/api/questions") { ctx ->
@@ -85,7 +85,7 @@ internal fun LanServer.registerQuestionRoutes() {
         val input = JSONObject(ctx.body)
         val ids = input.getJSONArray("ids")
         val enabled = input.optBoolean("enabled", false)
-        require(ids.length() in 1..50000) { "请选择题目" }
+        require(ids.length() in 1..50000) { "Select questions" }
         val updated = DeviceRuntime.learning.setQuestionsEnabled(
             (0 until ids.length()).map { ids.getString(it) }, enabled, ctx.query["expectedChild"]
         )
@@ -130,20 +130,20 @@ internal fun LanServer.registerQuestionRoutes() {
     }
     router.delete("/api/questions/bank") { ctx ->
         val input = JSONObject(ctx.body)
-        require(input.optBoolean("confirm")) { "请确认删除题库" }
+        require(input.optBoolean("confirm")) { "Please confirm deleting the bank" }
         val deleted = DeviceRuntime.learning.clearQuestions(input.getString("bank"))
         GateService.refreshNow()
         json(ctx, 200, JSONObject().put("deleted", deleted))
     }
     router.post("/api/questions/clear") { ctx ->
-        require(JSONObject(ctx.body).optBoolean("confirm")) { "请确认清空全部题库" }
+        require(JSONObject(ctx.body).optBoolean("confirm")) { "Please confirm clearing all banks" }
         val deleted = DeviceRuntime.learning.clearQuestions()
         GateService.refreshNow()
         json(ctx, 200, JSONObject().put("deleted", deleted))
     }
     router.post("/api/questions/delete") { ctx ->
         val ids = JSONObject(ctx.body).getJSONArray("ids")
-        require(ids.length() in 1..50000) { "请选择要删除的题目" }
+        require(ids.length() in 1..50000) { "Select the questions to delete" }
         val deleted = DeviceRuntime.learning.deleteQuestions(
             (0 until ids.length()).map { ids.getString(it) }, ctx.query["expectedChild"]
         )
@@ -174,7 +174,7 @@ internal fun LanServer.registerQuestionRoutes() {
     router.prefixPost("/api/reviews/") { ctx ->
         val id = LanServer.decodePathSegment(ctx.path.removePrefix("/api/reviews/").substringBefore('/'))
         if (ctx.path.endsWith("/retry")) {
-            require(store.review(id) != null) { "题目不存在" }
+            require(store.review(id) != null) { "The question doesn't exist" }
             GradingService.enqueue(store, DeviceRuntime.learning, id)
             return@prefixPost json(ctx, 200, JSONObject().put("ok", true))
         }

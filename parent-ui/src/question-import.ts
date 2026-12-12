@@ -48,8 +48,8 @@ function normalizeItem(item: any, numbering: 'zero' | 'one'): any {
   if (type === 'boolean') {
     // 本项目用 k 表示选项序号：0 = 正确，1 = 错误；外部题库多用「正确 / 对 / √」
     const correct = typeof answer === 'number' ? answer === 0 : boolOf(answer);
-    if (correct === null) throw new Error('True/false question is missing the correct answer (正确 / 错误)');
-    out.a = ['正确', '错误'];
+    if (correct === null) throw new Error('True/false question is missing the correct answer (Correct / Incorrect)');
+    out.a = ['Correct', 'Incorrect'];
     out.k = correct ? 0 : 1;
   } else if (type === 'text') {
     const answers = answerTexts(answer);
@@ -145,7 +145,7 @@ export function parseBankJson(raw: string): any {
         /* 落到下面的报错 */
       }
     }
-    throw new Error(`JSON 格式有误：${(error as Error).message}`);
+    throw new Error(`Invalid JSON: ${(error as Error).message}`);
   }
 }
 
@@ -158,7 +158,7 @@ export function normalizeBank(input: any): BankImport {
     try {
       items.push(normalizeItem(item, numbering));
     } catch (error: any) {
-      issues.push({ index: index + 1, reason: error?.message || '格式无法识别' });
+      issues.push({ index: index + 1, reason: error?.message || 'Unrecognized format' });
     }
   });
   return { items, issues, total: raw.length };

@@ -151,7 +151,7 @@ internal object UpdateDownload {
             val stale = Updater.InstallSnapshot(
                 state = "error",
                 progress = 100,
-                message = "安装尚未完成：如果电视上仍在确认安装，请完成确认；否则点「重试更新」再试一次。",
+                message = "The install hasn't finished: if the TV is still asking to confirm, finish confirming; otherwise tap “Retry update” and try again.",
                 version = current.version,
                 updatedAtMs = current.updatedAtMs,
                 waitingUser = false
@@ -172,11 +172,11 @@ internal object UpdateDownload {
 
     /** 家长在安装器卡住或确认页丢失时主动取消等待，安全放弃本次追踪会话并解锁重试（#232）。 */
     fun cancelPendingInstall(ctx: Context): Pair<Int, JSONObject> {
-        if (LocalOnlyGuard.enabled) return 403 to JSONObject().put("error", "纯本地版本不支持在线更新")
+        if (LocalOnlyGuard.enabled) return 403 to JSONObject().put("error", "The local-only build doesn't support online updates")
         val appCtx = ctx.applicationContext ?: ctx
         val cur = currentInstallSnapshot()
         if (cur.state == "downloading") {
-            return 409 to JSONObject().put("error", "安装包正在下载中，请稍候")
+            return 409 to JSONObject().put("error", "The APK is still downloading. Please wait.")
         }
         InstallStateStore.abandonTrackedSession(appCtx)
         cancelInstallReadyNotification(appCtx)
@@ -222,7 +222,7 @@ internal object UpdateDownload {
         updateInstallState(
             state = "installing",
             progress = 100,
-            message = "安装包已就绪，请在设备屏幕上点「继续更新」确认安装",
+            message = "The APK is ready. Tap “Continue update” on the device screen to confirm the install.",
             version = targetVersion,
             nowMs = nowMs,
             waitingUser = true
@@ -234,7 +234,7 @@ internal object UpdateDownload {
         if (success) {
             resetInstallState()
         } else {
-            updateInstallState("error", 100, message.ifBlank { "安装失败" }, cur.version, nowMs, waitingUser = false)
+            updateInstallState("error", 100, message.ifBlank { "Install failed" }, cur.version, nowMs, waitingUser = false)
             // 失败或取消后，旧会话不能再被用来恢复等待确认状态。
             InstallStateStore.clearSessionId()
         }
@@ -242,9 +242,9 @@ internal object UpdateDownload {
 
     /** 校验是否允许发起远程在线更新；返回 null 表示通过，否则返回 (HTTP 状态码, 错误文案)。 */
     fun validateRemoteInstallPrecondition(localOnly: Boolean, newerInfo: Updater.Info?): Pair<Int, String>? = when {
-        localOnly -> 403 to "纯本地版本不支持在线更新"
-        newerInfo == null -> 400 to "当前没有可安装的新版本，请先检查更新"
-        newerInfo.url.isBlank() -> 400 to "当前版本缺少下载地址，请先检查更新"
+        localOnly -> 403 to "The local-only build doesn't support online updates"
+        newerInfo == null -> 400 to "There's no new version to install. Check for updates first."
+        newerInfo.url.isBlank() -> 400 to "The current version has no download URL. Check for updates first."
         else -> null
     }
 
@@ -256,7 +256,7 @@ internal object UpdateDownload {
     fun tryBeginInstall(
         version: String,
         nowMs: Long = System.currentTimeMillis(),
-        message: String = "正在准备下载 v$version…"
+        message: String = "Preparing to download v$version…"
     ): Boolean {
         while (true) {
             val current = installSnapshotRef.get()
@@ -295,7 +295,7 @@ internal object UpdateDownload {
         if (!forceRetry && !canRetryPreDownload(lastPreDownloadAtMs, lastPreDownloadVersion, targetInfo.latest, nowMs)) {
             return
         }
-        if (!tryBeginInstall(targetInfo.latest, message = "正在后台预下载 v${targetInfo.latest}…")) {
+        if (!tryBeginInstall(targetInfo.latest, message = "Pre-downloading v${targetInfo.latest} in the background…")) {
             return
         }
         lastPreDownloadAtMs = nowMs
@@ -312,12 +312,12 @@ internal object UpdateDownload {
                     onSource = { src ->
                         val cur = currentInstallSnapshot()
                         if (cur.state == "downloading") {
-                            updateInstallState("downloading", cur.progress, "正在后台从 $src 预下载 v${targetInfo.latest}…", targetInfo.latest)
+                            updateInstallState("downloading", cur.progress, "Pre-downloading v${targetInfo.latest} from $src in the background…", targetInfo.latest)
                         }
                     },
                     onProgress = { percent ->
                         val pct = if (percent < 0) currentInstallSnapshot().progress else percent.coerceIn(0, 100)
-                        val msg = if (percent < 0) "正在后台预下载 v${targetInfo.latest}…" else "正在后台预下载 v${targetInfo.latest} ($pct%)"
+                        val msg = if (percent < 0) "Pre-downloading v${targetInfo.latest} in the background…" else "Pre-downloading v${targetInfo.latest} in the background ($pct%)"
                         updateInstallState("downloading", pct, msg, targetInfo.latest)
                     }
                 )
@@ -362,7 +362,7 @@ internal object UpdateDownload {
                     isApkReady(appCtx, targetInfo) &&
                     UpdateActivity.isCachedApkMatching(cachedApk, expectedSha, deleteOnMismatch = true)
                 ) {
-                    updateInstallState("installing", 100, "已命中本地预下载安装包 v${targetInfo.latest}，跳过下载直接安装", targetInfo.latest)
+                    updateInstallState("installing", 100, "Found the pre-downloaded v${targetInfo.latest} locally; skipping the download and installing", targetInfo.latest)
                     cachedApk
                 } else {
                     clearReadyApk(appCtx)
@@ -373,12 +373,12 @@ internal object UpdateDownload {
                         onSource = { src ->
                             val cur = currentInstallSnapshot()
                             if (cur.state == "downloading") {
-                                updateInstallState("downloading", cur.progress, "正在从 $src 下载 v${targetInfo.latest}…", targetInfo.latest)
+                                updateInstallState("downloading", cur.progress, "Downloading v${targetInfo.latest} from $src…", targetInfo.latest)
                             }
                         },
                         onProgress = { percent ->
                             val pct = if (percent < 0) currentInstallSnapshot().progress else percent.coerceIn(0, 100)
-                            val msg = if (percent < 0) "正在下载 v${targetInfo.latest}…" else "正在下载 v${targetInfo.latest} ($pct%)"
+                            val msg = if (percent < 0) "Downloading v${targetInfo.latest}…" else "Downloading v${targetInfo.latest} ($pct%)"
                             updateInstallState("downloading", pct, msg, targetInfo.latest)
                         }
                     )
@@ -389,27 +389,27 @@ internal object UpdateDownload {
                 }
 
                 if (readyFile == null) {
-                    val err = ApkInstaller.lastError.ifBlank { "下载失败，请检查设备网络后重试" }
+                    val err = ApkInstaller.lastError.ifBlank { "Download failed. Check the device's network and try again." }
                     updateInstallState("error", 0, err, targetInfo.latest)
                     return@Thread
                 }
 
                 val capability = Updater.silentCapability(appCtx)
                 if (capability == Updater.SILENT_DEVICE_OWNER || capability == Updater.SILENT_SELF_UPDATE) {
-                    val beforeSubmit = updateInstallState("installing", 100, "正在后台静默安装 v${targetInfo.latest}…", targetInfo.latest)
+                    val beforeSubmit = updateInstallState("installing", 100, "Silently installing v${targetInfo.latest} in the background…", targetInfo.latest)
                     Prefs.setUpdateInProgress(appCtx, true)
                     val submitted = try { ApkInstaller.install(appCtx, readyFile) } catch (_: Exception) { false }
                     if (submitted) {
-                        compareAndUpdateInstallState(beforeSubmit, "installing", 100, "已提交后台静默更新 v${targetInfo.latest}，安装完成后服务将自动恢复", targetInfo.latest)
+                        compareAndUpdateInstallState(beforeSubmit, "installing", 100, "Background update to v${targetInfo.latest} submitted; the service will resume automatically once it's installed", targetInfo.latest)
                     } else {
                         Prefs.setUpdateInProgress(appCtx, false)
-                        val reason = ApkInstaller.lastError.ifBlank { "后台提交安装会话失败，请在设备上手动完成安装" }
+                        val reason = ApkInstaller.lastError.ifBlank { "Couldn't submit the background install session. Please finish installing on the device manually." }
                         compareAndUpdateInstallState(beforeSubmit, "error", 100, reason, targetInfo.latest)
                     }
                     return@Thread
                 }
 
-                val beforeLaunch = updateInstallState("installing", 100, "安装包已下载完成，正在拉起设备安装界面…", targetInfo.latest)
+                val beforeLaunch = updateInstallState("installing", 100, "The APK is downloaded; opening the device install screen…", targetInfo.latest)
                 GateService.allowInstallPage()
                 val launchIntent = Intent(appCtx, UpdateActivity::class.java).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
@@ -433,21 +433,21 @@ internal object UpdateDownload {
                         beforeLaunch,
                         "installing",
                         100,
-                        "安装包已下载完成，请在设备屏幕上确认安装（小米/澎湃平板若未自动弹出，请下拉通知栏点击「新版本已下载就绪」继续安装）",
+                        "The APK is downloaded. Confirm the install on the device screen (on Xiaomi/HyperOS tablets, if nothing pops up, pull down the notification shade and tap “New version ready to install”).",
                         targetInfo.latest
                     )
                 } else {
                     val fallbackOk = try { ApkInstaller.install(appCtx, readyFile) } catch (_: Exception) { false }
                     if (fallbackOk) {
-                        compareAndUpdateInstallState(beforeLaunch, "installing", 100, "安装包已提交系统安装器，请在设备屏幕上确认安装", targetInfo.latest)
+                        compareAndUpdateInstallState(beforeLaunch, "installing", 100, "The APK was sent to the system installer. Confirm the install on the device screen.", targetInfo.latest)
                     } else {
-                        val reason = ApkInstaller.lastError.ifBlank { "系统限制了后台拉起安装界面，请下拉设备通知栏点击更新提示或打开应用完成安装" }
+                        val reason = ApkInstaller.lastError.ifBlank { "The system blocked opening the installer in the background. Pull down the notification shade and tap the update notice, or open the app to finish installing." }
                         compareAndUpdateInstallState(beforeLaunch, "error", 100, reason, targetInfo.latest)
                     }
                 }
             } catch (e: Exception) {
                 Diag.error("Update", "remote install task failed", e)
-                updateInstallState("error", 0, "在线更新失败：${e.message ?: e.javaClass.simpleName}", targetInfo.latest)
+                updateInstallState("error", 0, "Online update failed: ${e.message ?: e.javaClass.simpleName}", targetInfo.latest)
             }
         }.apply { isDaemon = true }.start()
         return 200 to Updater.status(ctx)
@@ -459,7 +459,7 @@ internal object UpdateDownload {
             val manager = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
             if (Build.VERSION.SDK_INT >= 26) {
                 manager.createNotificationChannel(
-                    NotificationChannel(UPDATE_CHANNEL_ID, "版本更新", NotificationManager.IMPORTANCE_HIGH)
+                    NotificationChannel(UPDATE_CHANNEL_ID, "Version update", NotificationManager.IMPORTANCE_HIGH)
                 )
             }
             val pi = PendingIntent.getActivity(
@@ -474,8 +474,8 @@ internal object UpdateDownload {
                 Notification.Builder(ctx)
             }
             val notification = builder
-                .setContentTitle("新版本 v$version 已下载就绪")
-                .setContentText("点击立即安装更新（题库与设置不会丢失）")
+                .setContentTitle("New version v$version is ready to install")
+                .setContentText("Tap to install now (banks and settings are kept)")
                 .setSmallIcon(android.R.drawable.stat_sys_download_done)
                 .setContentIntent(pi)
                 .setAutoCancel(true)

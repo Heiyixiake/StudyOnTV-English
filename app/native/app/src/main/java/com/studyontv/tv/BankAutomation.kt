@@ -28,12 +28,12 @@ object BankAutomation {
      */
     internal fun isPermanentAutoAiFailure(e: Throwable): Boolean {
         val msg = e.message.orEmpty()
-        return msg.contains("API Key 无效") ||
-            msg.contains("余额不足") ||
+        return msg.contains("Invalid API key") ||
+            msg.contains("Insufficient balance") ||
             msg.contains("HTTP 404") ||
-            msg.contains("未配置") ||
-            msg.contains("请先填写") ||
-            msg.contains("仅本地隐私版")
+            msg.contains("Not configured") ||
+            msg.contains("Please fill this in first") ||
+            msg.contains("EU Local-Only build")
     }
 
     internal fun computeAutoAiBackoffMs(consecutiveFailures: Int): Long {
@@ -74,14 +74,14 @@ object BankAutomation {
     /** 与 BankMarket / GradingService 一致：公网远程题库必须走 HTTPS 防篡改，明文 HTTP 只允许局域网或本机地址。 */
     internal fun validateUrl(raw: String): URL {
         val url = try { URL(raw.trim()) } catch (_: Exception) {
-            throw IllegalArgumentException("请使用不含用户名密码的 HTTP/HTTPS 地址")
+            throw IllegalArgumentException("Use an HTTP/HTTPS URL without a username or password")
         }
         require(url.protocol in listOf("http", "https") && url.userInfo == null && url.ref == null && url.host.isNotEmpty() && url.toString().length <= 2048) {
-            "请使用不含用户名密码的 HTTP/HTTPS 地址"
+            "Use an HTTP/HTTPS URL without a username or password"
         }
-        LocalOnlyGuard.requireLocalUrl(url.toString(), "远程题库")
+        LocalOnlyGuard.requireLocalUrl(url.toString(), "Remote bank")
         val ok = url.protocol == "https" || (url.protocol == "http" && isPrivateHost(url.host))
-        require(ok) { "公网远程题库必须使用 HTTPS；HTTP 只允许局域网或本机地址" }
+        require(ok) { "Public remote banks must use HTTPS. HTTP is only allowed for LAN or localhost addresses." }
         return url
     }
 
@@ -102,29 +102,29 @@ object BankAutomation {
 
     fun save(store: LocalStore, input: JSONObject): JSONObject {
         val sources = input.optJSONArray("sources") ?: JSONArray()
-        require(sources.length() <= 20) { "最多配置 20 个远程题库" }
+        require(sources.length() <= 20) { "You can add up to 20 remote banks" }
         val names = mutableSetOf<String>()
         val urls = mutableSetOf<String>()
         val clean = JSONArray()
         for (i in 0 until sources.length()) {
             val source = sources.getJSONObject(i)
             val name = source.getString("name").trim()
-            require(name.length in 1..40 && names.add(name)) { "远程题库名称需唯一，1–40 个字" }
+            require(name.length in 1..40 && names.add(name)) { "Remote bank names must be unique and 1-40 characters" }
             val url = validateUrl(source.getString("url"))
-            require(urls.add(url.toString())) { "同一远程地址只能配置一次" }
+            require(urls.add(url.toString())) { "Each remote URL can only be added once" }
             clean.put(JSONObject().put("name", name).put("url", url.toString()).put("enabled", source.optBoolean("enabled", true)))
         }
         val minimum = input.optInt("minimum", 30)
         val batch = input.optInt("batch", 10)
         val attempts = input.optInt("masteryAttempts", 5)
         val accuracy = input.optInt("masteryAccuracy", 90)
-        require(minimum in 1..500 && batch in 1..20 && attempts in 1..100 && accuracy in 50..100) { "自动题库参数超出范围" }
+        require(minimum in 1..500 && batch in 1..20 && attempts in 1..100 && accuracy in 50..100) { "Auto-bank settings are out of range" }
         val topic = input.optString("topic").trim()
-        require(topic.length <= 2000) { "出题范围不能超过 2000 个字" }
+        require(topic.length <= 2000) { "Topic scope can't exceed 2,000 characters" }
         val types = input.optJSONArray("types")?.let { array ->
             (0 until array.length()).map { array.optString(it) }.filter { it in QUESTION_TYPES }.distinct()
         }
-        if (input.has("types")) require(!types.isNullOrEmpty()) { "请选择至少一种自动补题的题型" }
+        if (input.has("types")) require(!types.isNullOrEmpty()) { "Select at least one question type for auto-fill" }
         val saved = if (types?.isNotEmpty() == true) types
             else settings(store).optJSONArray("types")?.let { array -> (0 until array.length()).map { array.optString(it) }.filter { it in QUESTION_TYPES } }.orEmpty()
                 .ifEmpty { LEGACY_TYPES }
@@ -159,7 +159,7 @@ object BankAutomation {
                     try { entry.put("imported", syncSource(store, source)).put("ok", true) }
                     catch (e: Exception) {
                         Diag.warn("BankAuto", "syncSource failed name=${source.optString("name")}: ${e.javaClass.simpleName}: ${e.message}")
-                        entry.put("ok", false).put("message", formatFailureMessage("同步失败", "本地题库已保留", e))
+                        entry.put("ok", false).put("message", formatFailureMessage("Sync failed", "Local banks were kept", e))
                     }
                     results.put(entry)
                 }
@@ -172,7 +172,7 @@ object BankAutomation {
                     if (pausedByConfig) {
                         val prevMsg = try { JSONObject(store.get("bank_automation_status", "{}")).optString("message") } catch (_: Exception) { "" }
                         report.put("ok", false).put("paused", true)
-                            .put("message", prevMsg.ifEmpty { "自动补题已暂停，请修正模型 API 配置后点击「立即同步 / 补题」" })
+                            .put("message", prevMsg.ifEmpty { "Auto-fill is paused. Fix the model API settings, then tap “Sync / Fill now”." })
                         return@execute
                     }
                     if (!inBackoff) {
@@ -191,7 +191,7 @@ object BankAutomation {
                                 .put("types", config.optJSONArray("types")?.takeIf { it.length() > 0 } ?: JSONArray(LEGACY_TYPES))
                                 .put("difficulty", "mixed").put("withTip", true).put("skipDuplicates", true))
                             val items = result.getJSONArray("items")
-                            for (i in 0 until items.length()) items.getJSONObject(i).put("bank", "AI补题")
+                            for (i in 0 until items.length()) items.getJSONObject(i).put("bank", "AI fill")
                             if (items.length() > 0) store.importQuestions(items)
                             report.put("generated", items.length())
                         }
@@ -209,7 +209,7 @@ object BankAutomation {
                     autoAiFailureCount++
                     autoAiNextRetryAt = android.os.SystemClock.elapsedRealtime() + computeAutoAiBackoffMs(autoAiFailureCount)
                 }
-                report.put("ok", false).put("message", formatFailureMessage("自动补题失败", "已有题目保留", e))
+                report.put("ok", false).put("message", formatFailureMessage("Auto-fill failed", "Existing questions were kept", e))
             }
             finally { store.set("bank_automation_status", report.toString()); running.set(false) }
         }
@@ -227,7 +227,7 @@ object BankAutomation {
                 connection.instanceFollowRedirects = false
                 code = connection.responseCode
                 if (code !in listOf(301, 302, 303, 307, 308)) break
-                require(redirects++ < 5) { "重定向次数过多" }
+                require(redirects++ < 5) { "Too many redirects" }
                 val loc = connection.getHeaderField("Location") ?: break
                 val next = validateUrl(URL(current, loc).toString())
                 connection.disconnect()
@@ -242,7 +242,7 @@ object BankAutomation {
             }
         } finally { connection.disconnect() }
         val items = if (text.startsWith("[")) JSONArray(text) else JSONObject(text).getJSONArray("items")
-        require(items.length() in 1..50000) { "远程题库需要 1–50000 题" }
+        require(items.length() in 1..50000) { "Remote banks must contain 1-50,000 questions" }
         val sourceId = hash(source.getString("url"))
         val db = store.writableDatabase
         var committed = false
@@ -261,8 +261,8 @@ object BankAutomation {
             for (i in 0 until items.length()) {
                 val q = items.getJSONObject(i)
                 val id = "remote_${sourceId}_" + hash(q.optString("id").ifBlank { q.getString("q") })
-                require(keep.add(id)) { "远程题库存在重复 ID 或题干" }
-                q.put("id", id).put("bank", "远程·" + source.getString("name")).put("remoteSource", sourceId)
+                require(keep.add(id)) { "The remote bank has duplicate IDs or duplicate question text" }
+                q.put("id", id).put("bank", "Remote ·" + source.getString("name")).put("remoteSource", sourceId)
                 store.upsertQuestion(q)
             }
             val removed = old.filter { it !in keep }

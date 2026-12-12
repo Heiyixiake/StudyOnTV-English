@@ -68,7 +68,7 @@ class TimePolicy(
         if (watched >= watch) {
             val restMs = config.optLong("restMinutes", 10) * 60000
             deadline("rest_deadline", restMs)
-            if (restMs > 0) Diag.warn("Rest", "已观看 ${watched / 60000} 分钟达到阈值 ${watch / 60000} 分钟但没有休息记录 → 立即开始休息（#17 死区自愈）")
+            if (restMs > 0) Diag.warn("Rest", "Watched ${watched / 60000} min, reaching the ${watch / 60000} min threshold, but there's no break record -> starting a break now (#17 dead-zone self-heal)")
             return 0
         }
         return watch - watched
@@ -154,7 +154,7 @@ class TimePolicy(
         }
     }
     fun adjust(minutes: Int, config: JSONObject) {
-        require(minutes != 0 && minutes in -480..480) { "调整时长需要为 -480 到 480 分钟，且不能为 0" }
+        require(minutes != 0 && minutes in -480..480) { "The adjustment must be between -480 and 480 minutes and can't be 0" }
         val delta = minutes * 60000L
         if (delta > 0) put("credit_ms", (n("credit_ms") + delta).coerceAtMost(480 * 60000L))
         else {

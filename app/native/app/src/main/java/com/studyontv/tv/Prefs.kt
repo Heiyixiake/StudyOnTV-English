@@ -22,7 +22,7 @@ object Prefs {
     
 
     fun deviceName(c: Context): String =
-        sp(c).getString("device_name", android.os.Build.MODEL ?: "客厅电视") ?: "客厅电视"
+        sp(c).getString("device_name", android.os.Build.MODEL ?: "Living room TV") ?: "Living room TV"
     fun setDeviceName(c: Context, v: String) = sp(c).edit().putString("device_name", v).apply()
 
     /** 界面语言设置：`"system"` 跟随系统，或 12 种支持语言之一；需在 Activity.attachBaseContext 读取故落盘到 SharedPreferences */

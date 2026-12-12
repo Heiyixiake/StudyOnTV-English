@@ -247,7 +247,7 @@ open class MainActivity : Activity() {
         // 电源 / 休眠键任何页面都不处理，原样交还系统；全屏学习页自己先退出，给固件让出正常关机路径。
         if (isPowerKey(event.keyCode)) {
             if (event.action == KeyEvent.ACTION_DOWN && this is GateActivity) {
-                Diag.info("Gate", "遥控器电源键：退出全屏学习页，交给系统处理")
+                Diag.info("Gate", "Remote power key: exit the full-screen study page and let the system handle it")
                 GateService.onPowerKeyExit()
                 finish()
             }

@@ -52,7 +52,7 @@ object InlineVoiceInput {
                     pendingLang = lang
                     context.requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQ_RECORD_AUDIO)
                 } else {
-                    push(web, "error", "请先在系统设置中授予麦克风权限")
+                    push(web, "error", "Grant the microphone permission in system settings first")
                 }
                 return@post
             }
@@ -69,7 +69,7 @@ object InlineVoiceInput {
         if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
             startCapture(activity, web, lang)
         } else {
-            push(web, "error", "未授予麦克风权限，可使用键盘语音按钮")
+            push(web, "error", "Microphone permission not granted - use the keyboard's voice button instead")
         }
         return true
     }
@@ -109,13 +109,13 @@ object InlineVoiceInput {
 
     private fun startSystemRecognizer(appContext: Context, web: WebView, language: String) {
         if (!SpeechRecognizer.isRecognitionAvailable(appContext)) {
-            push(web, "error", "当前设备无内置语音识别，可使用输入法语音按钮")
+            push(web, "error", "This device has no built-in speech recognition - use the keyboard's voice button")
             return
         }
         releaseRecognizer()
         val sr = try { SpeechRecognizer.createSpeechRecognizer(appContext) } catch (_: Exception) { null }
         if (sr == null) {
-            push(web, "error", "语音识别初始化失败，可使用输入法语音按钮")
+            push(web, "error", "Speech recognition failed to start - use the keyboard's voice button")
             return
         }
         recognizer = sr
@@ -128,17 +128,17 @@ object InlineVoiceInput {
             override fun onError(error: Int) {
                 releaseRecognizer()
                 val msg = when (error) {
-                    SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "没有听清，请再说一次"
-                    SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "请先授予麦克风权限"
-                    SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "语音识别网络异常，请重试"
-                    else -> "语音识别暂不可用，可使用输入法语音按钮"
+                    SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "Didn't catch that. Please say it again."
+                    SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Grant the microphone permission first"
+                    SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "Speech recognition network error. Please try again."
+                    else -> "Speech recognition is unavailable - use the keyboard's voice button"
                 }
                 push(web, "error", msg)
             }
             override fun onResults(results: Bundle?) {
                 val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
                 releaseRecognizer()
-                if (text.isBlank()) push(web, "error", "没有听清，请再说一次")
+                if (text.isBlank()) push(web, "error", "Didn't catch that. Please say it again.")
                 else push(web, "result", text)
             }
             override fun onPartialResults(partialResults: Bundle?) {
@@ -158,7 +158,7 @@ object InlineVoiceInput {
             sr.startListening(intent)
         } catch (_: Exception) {
             releaseRecognizer()
-            push(web, "error", "无法启动语音识别，可使用输入法语音按钮")
+            push(web, "error", "Couldn't start speech recognition - use the keyboard's voice button")
         }
     }
 
