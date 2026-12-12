@@ -9,6 +9,12 @@ on:
   push:
     branches:
       - main
+    # Documentation-only changes must not burn a full Android build
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'LICENSE'
+      - '.gitignore'
 
 permissions:
   contents: write
