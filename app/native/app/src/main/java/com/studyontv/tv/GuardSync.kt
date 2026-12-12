@@ -71,7 +71,7 @@ import android.provider.Settings
  * adb 一次性授权）、并把 GateService 拉起来。未授权时 heal() 静默跳过，不影响任何功能。
  */
 object GuardSync {
-    const val TAG = "StudyOnTV-Guard"
+    const val TAG = "QuizFirst-Guard"
     private const val AUTHORITY = "settings"
 
     /** 必须与 res/xml/guard_account.xml、res/xml/guard_sync.xml 里的 accountType 一致 */
@@ -175,7 +175,7 @@ object GuardSync {
             val am = AccountManager.get(app)
             var created = false
             val account = am.getAccountsByType(ACCOUNT_TYPE).firstOrNull()
-                ?: Account("StudyOnTV", ACCOUNT_TYPE).also {
+                ?: Account("QuizFirst", ACCOUNT_TYPE).also {
                     if (!am.addAccountExplicitly(it, null, null)) {
                         log(app, "sync account registration refused")
                         return

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The TV launcher build is a beta feature: its icon and app info carry a beta marker so it can be told apart from the default package. -->
 <resources>
-    <string name="app_name">StudyOnTV · Beta</string>
+    <string name="app_name">QuizFirst · Beta</string>
 </resources>

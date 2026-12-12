@@ -58,33 +58,33 @@ object KeepAlive {
     fun brandTip(tv: Boolean): String? {
         val name = "${Build.MANUFACTURER} ${Build.BRAND}".lowercase()
         if (tv) return when {
-            name.contains("tcl") -> "TCL TV: Settings -> Apps -> StudyOnTV -> Auto-start, enable “Allow auto-start”"
-            name.contains("hisense") || name.contains("vidaa") -> "Hisense TV: Settings -> App management -> StudyOnTV -> Permissions -> Allow auto-start"
-            name.contains("skyworth") || name.contains("coocaa") -> "Skyworth / Coocaa: Settings -> Apps -> StudyOnTV -> Auto-start permission, set to Allow"
+            name.contains("tcl") -> "TCL TV: Settings -> Apps -> QuizFirst -> Auto-start, enable “Allow auto-start”"
+            name.contains("hisense") || name.contains("vidaa") -> "Hisense TV: Settings -> App management -> QuizFirst -> Permissions -> Allow auto-start"
+            name.contains("skyworth") || name.contains("coocaa") -> "Skyworth / Coocaa: Settings -> Apps -> QuizFirst -> Auto-start permission, set to Allow"
             // #141：HyperOS 电视有的版本把「应用管理」整个去掉了，家长找不到入口
-            name.contains("xiaomi") || name.contains("redmi") -> "Xiaomi / Redmi TV: Settings -> Apps -> App management -> StudyOnTV, allow auto-start, and set battery saver to “No restrictions”. Newer systems may not have “App management”: as long as “Guard service” and “Start on boot” look normal on this page that's fine - when you need to jump there, tap “Open system settings” below."
-            name.contains("changhong") -> "Changhong TV: Settings -> App management -> StudyOnTV -> Allow background running"
-            name.contains("huawei") || name.contains("honor") -> "Huawei / Honor smart screen: Settings -> Apps -> App launch management -> StudyOnTV -> Manual management, allow everything"
-            name.contains("sony") -> "Sony TV: Settings -> Apps -> StudyOnTV -> Battery -> Unrestricted"
-            name.contains("samsung") -> "Samsung TV: Settings -> Apps -> StudyOnTV -> Battery -> Unrestricted"
-            name.contains("lg") -> "LG TV: Settings -> General -> Apps -> StudyOnTV -> Battery -> No restrictions"
-            name.contains("philips") -> "Philips TV: Settings -> Apps -> StudyOnTV -> Auto-start / Background running, set to Allow"
-            name.contains("sharp") -> "Sharp TV: Settings -> App management -> StudyOnTV -> Auto-start, set to Allow"
-            name.contains("konka") -> "Konka TV: Settings -> Apps -> StudyOnTV -> Auto-start, set to Allow"
-            name.contains("letv") -> "LeTV: Settings -> App management -> StudyOnTV -> Auto-start, set to Allow"
+            name.contains("xiaomi") || name.contains("redmi") -> "Xiaomi / Redmi TV: Settings -> Apps -> App management -> QuizFirst, allow auto-start, and set battery saver to “No restrictions”. Newer systems may not have “App management”: as long as “Guard service” and “Start on boot” look normal on this page that's fine - when you need to jump there, tap “Open system settings” below."
+            name.contains("changhong") -> "Changhong TV: Settings -> App management -> QuizFirst -> Allow background running"
+            name.contains("huawei") || name.contains("honor") -> "Huawei / Honor smart screen: Settings -> Apps -> App launch management -> QuizFirst -> Manual management, allow everything"
+            name.contains("sony") -> "Sony TV: Settings -> Apps -> QuizFirst -> Battery -> Unrestricted"
+            name.contains("samsung") -> "Samsung TV: Settings -> Apps -> QuizFirst -> Battery -> Unrestricted"
+            name.contains("lg") -> "LG TV: Settings -> General -> Apps -> QuizFirst -> Battery -> No restrictions"
+            name.contains("philips") -> "Philips TV: Settings -> Apps -> QuizFirst -> Auto-start / Background running, set to Allow"
+            name.contains("sharp") -> "Sharp TV: Settings -> App management -> QuizFirst -> Auto-start, set to Allow"
+            name.contains("konka") -> "Konka TV: Settings -> Apps -> QuizFirst -> Auto-start, set to Allow"
+            name.contains("letv") -> "LeTV: Settings -> App management -> QuizFirst -> Auto-start, set to Allow"
             else -> null
         }
         return when {
             name.contains("xiaomi") || name.contains("redmi") || name.contains("poco") ->
-                "Xiaomi / Redmi / POCO phone: Settings -> App settings -> App management -> StudyOnTV -> Auto-start; battery saver -> No restrictions"
+                "Xiaomi / Redmi / POCO phone: Settings -> App settings -> App management -> QuizFirst -> Auto-start; battery saver -> No restrictions"
             name.contains("huawei") || name.contains("honor") ->
-                "Huawei / Honor phone: (1) Settings -> Apps -> App launch management -> StudyOnTV -> Manual management, allow everything; (2) Settings -> Battery -> More battery settings -> Keep the network connected while sleeping (so it stays reachable with the screen off); (3) pull down the recent-task card and lock it"
+                "Huawei / Honor phone: (1) Settings -> Apps -> App launch management -> QuizFirst -> Manual management, allow everything; (2) Settings -> Battery -> More battery settings -> Keep the network connected while sleeping (so it stays reachable with the screen off); (3) pull down the recent-task card and lock it"
             name.contains("oppo") || name.contains("realme") || name.contains("oneplus") ->
-                "OPPO / realme / OnePlus: Settings -> Apps -> Auto-start management -> StudyOnTV; Battery -> Allow background activity"
+                "OPPO / realme / OnePlus: Settings -> Apps -> Auto-start management -> QuizFirst; Battery -> Allow background activity"
             name.contains("vivo") || name.contains("iqoo") ->
-                "vivo / iQOO: Settings -> Apps & permissions -> Permission management -> Auto-start -> StudyOnTV"
+                "vivo / iQOO: Settings -> Apps & permissions -> Permission management -> Auto-start -> QuizFirst"
             name.contains("samsung") ->
-                "Samsung phone: Settings -> Battery -> Background usage limits -> Never sleeping apps, add StudyOnTV"
+                "Samsung phone: Settings -> Battery -> Background usage limits -> Never sleeping apps, add QuizFirst"
             name.contains("meizu") ->
                 "Meizu phone: Settings -> App management -> Permissions -> Background management -> Allow background running"
             else -> null

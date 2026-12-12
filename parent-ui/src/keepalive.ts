@@ -135,8 +135,8 @@ export function keepAliveSummary(device:any):KeepAliveSummary{
 export function brandTip(device:any):string{
  if(device?.keepalive?.brandTip)return device.keepalive.brandTip;
  return device?.flavor==='tv'
-  ?'On the TV go to Settings → Apps, find StudyOnTV, allow autostart, then allow background running. Entry names differ slightly by brand.'
-  :'On the phone go to Settings → Apps, find StudyOnTV, allow autostart and background activity, and set the battery policy to unrestricted.';
+  ?'On the TV go to Settings → Apps, find QuizFirst, allow autostart, then allow background running. Entry names differ slightly by brand.'
+  :'On the phone go to Settings → Apps, find QuizFirst, allow autostart and background activity, and set the battery policy to unrestricted.';
 }
 
 export function debugStatus(device:any):DebugStatus{

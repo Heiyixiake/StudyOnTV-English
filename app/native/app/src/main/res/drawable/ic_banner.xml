@@ -4,20 +4,45 @@
     android:height="180dp"
     android:viewportWidth="320"
     android:viewportHeight="180">
+    <!-- Backdrop -->
     <path
-        android:fillColor="#0A0F1C"
+        android:fillColor="#0B1424"
         android:pathData="M0,0 H320 V180 H0 Z" />
     <path
-        android:fillColor="#1D4ED8"
+        android:fillColor="#1D3EAF"
         android:pathData="M0,0 H320 V180 H0 Z"
-        android:fillAlpha="0.25" />
+        android:fillAlpha="0.18" />
+    <!-- Logo plate -->
     <path
-        android:fillColor="#3B82F6"
-        android:pathData="M40,66 H88 A14,14 0 0 1 102,80 V94 A14,14 0 0 1 88,108 H40 A14,14 0 0 1 26,94 V80 A14,14 0 0 1 40,66 Z" />
+        android:fillColor="#1D3EAF"
+        android:pathData="M55,50 H93 A19,19 0 0 1 112,69 V107 A19,19 0 0 1 93,126 H55 A19,19 0 0 1 36,107 V69 A19,19 0 0 1 55,50 Z" />
+    <path
+        android:fillColor="#2F5BEE"
+        android:pathData="M54,56 H94 A13,13 0 0 1 107,69 V107 A13,13 0 0 1 94,120 H54 A13,13 0 0 1 41,107 V69 A13,13 0 0 1 54,56 Z" />
+    <!-- TV body -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M55,78 L77,87 L55,96 Z" />
+        android:pathData="M61,72 H91 A7,7 0 0 1 98,79 V98 A7,7 0 0 1 91,105 H61 A7,7 0 0 1 54,98 V79 A7,7 0 0 1 61,72 Z" />
+    <!-- Check mark -->
     <path
-        android:fillColor="#E8EEF9"
-        android:pathData="M120,72 H276 V82 H120 Z M120,92 H240 V102 H120 Z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#0FA968"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M65,88 L72,95 L87,79" />
+    <!-- Stand -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M71,105 H81 V108 H71 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M65,108 H87 A2,2 0 0 1 89,110 V111 H63 V110 A2,2 0 0 1 65,108 Z" />
+    <!-- Wordmark placeholder bars -->
+    <path
+        android:fillColor="#F1F5FF"
+        android:pathData="M136,71 H280 A7,7 0 0 1 287,78 V79 A7,7 0 0 1 280,86 H136 A7,7 0 0 1 129,79 V78 A7,7 0 0 1 136,71 Z" />
+    <path
+        android:fillColor="#7C93C8"
+        android:pathData="M136,97 H238 A4,4 0 0 1 242,101 A4,4 0 0 1 238,105 H136 A4,4 0 0 1 132,101 A4,4 0 0 1 136,97 Z" />
 </vector>
