@@ -58,7 +58,7 @@ export default function AiGenerateDialog({open,onOpenChange,sessionId,onOpenImpo
   topic:'',
   subject:'',
   level:'',
-  bank:'默认题库',
+  bank:'Default bank',
   types:{single:true,multiple:true,boolean:true,text:true,subjective:false} as Record<string,boolean>,
   count:10,
   difficulty:'mixed',
@@ -113,7 +113,7 @@ export default function AiGenerateDialog({open,onOpenChange,sessionId,onOpenImpo
   try{
    const fallbackSubject=aiForm.subject.trim();
    const fallbackLevel=aiForm.level.trim();
-   const fallbackBank=aiForm.bank.trim()||'默认题库';
+   const fallbackBank=aiForm.bank.trim()||'Default bank';
    const result=await api('/api/questions/generate','POST',{
     fromWrongBook:aiForm.fromWrongBook,
     topic:aiForm.topic.trim(),
@@ -149,7 +149,7 @@ export default function AiGenerateDialog({open,onOpenChange,sessionId,onOpenImpo
 
  const base=resolveAgentBaseUrl();
  const scopeDesc=[aiForm.level.trim(),aiForm.subject.trim(),aiForm.topic.trim()].filter(Boolean).join(' · ')||t('bank.t032');
- const agentPrompt=`请给「题了个题」出 ${aiForm.count} 道题，范围：${scopeDesc}${aiForm.fromWrongBook?t('bank.t033'):''}。\n只返回 JSON：{"items":[{"type":"single","q":"题干","a":["选项A","选项B"],"k":1,"difficulty":2,"subject":"${aiForm.subject.trim()||t('bank.t002')}","level":"${aiForm.level.trim()||t('bank.t034')}","bank":"${aiForm.bank.trim()||'默认题库'}","tip":"解析"}]}\ntype 可用 single / multiple（correctIndices）/ boolean（a 固定 ["正确","错误"]，k 0 或 1）/ text（answers）/ subjective（modelAnswer、rubric）。\n难度 1-5，题干不要 HTML。完整字段和示例：https://github.com/chadyi/StudyOnTV/blob/main/docs/question-format.md`;
+ const agentPrompt=`Create ${aiForm.count} questions for StudyOnTV. Scope: ${scopeDesc}${aiForm.fromWrongBook?t('bank.t033'):''}.\nReturn JSON only: {"items":[{"type":"single","q":"question text","a":["Option A","Option B"],"k":1,"difficulty":2,"subject":"${aiForm.subject.trim()||t('bank.t002')}","level":"${aiForm.level.trim()||t('bank.t034')}","bank":"${aiForm.bank.trim()||'Default bank'}","tip":"explanation"}]}\nAllowed type values: single / multiple (use correctIndices) / boolean (a must be exactly ["正确","错误"], k is 0 or 1) / text (answers) / subjective (modelAnswer, rubric).\nDifficulty 1-5. Question text must not contain HTML. Full field list and examples: https://github.com/chadyi/StudyOnTV/blob/main/docs/question-format.md\nWrite every question, option and explanation in English.`;
  const jsonPrompt=agentPrompt+t('bank.t035', { p1: base });
  const aiSelected=aiItems.filter((q:any)=>q.include).length;
 
@@ -181,7 +181,7 @@ export default function AiGenerateDialog({open,onOpenChange,sessionId,onOpenImpo
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
        <button
         type="button"
-        onClick={()=>setAiForm(f=>({...f,fromWrongBook:true,bank:f.bank==='默认题库'?t('bank.t023'):f.bank}))}
+        onClick={()=>setAiForm(f=>({...f,fromWrongBook:true,bank:f.bank==='Default bank'?t('bank.t023'):f.bank}))}
         className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-3 text-left transition-colors ${aiForm.fromWrongBook?'border-primary bg-primary/5 ring-1 ring-primary/30':'border-border/70 hover:bg-muted/40'}`}
        >
         <span className="flex items-center gap-1.5 text-sm font-semibold"><Target className="size-4 text-primary"/>{t('bank.t042')}</span>
@@ -234,7 +234,7 @@ export default function AiGenerateDialog({open,onOpenChange,sessionId,onOpenImpo
        </UiField>
        <UiField>
         <FieldLabel htmlFor="ai-bank">{t('bank.t050')}</FieldLabel>
-        <Input id="ai-bank" list="ai-meta-banks" placeholder="默认题库" value={aiForm.bank} onChange={e=>setAiForm({...aiForm,bank:e.target.value})}/>
+        <Input id="ai-bank" list="ai-meta-banks" placeholder="Default bank" value={aiForm.bank} onChange={e=>setAiForm({...aiForm,bank:e.target.value})}/>
         <datalist id="ai-meta-banks">{(meta.banks||[]).map((v:string)=><option key={v} value={v}/>)}</datalist>
        </UiField>
       </FieldGroup>
@@ -256,7 +256,7 @@ export default function AiGenerateDialog({open,onOpenChange,sessionId,onOpenImpo
       </FieldGroup>
       {aiError&&<FieldError>{aiError}</FieldError>}
      </FieldGroup>:<>
-      <Toolbar className="mb-3 flex-wrap gap-2"><ToolbarGroup><span className="text-xs text-muted-foreground">{aiItems.length} {t('bank.t067')}{aiForm.bank.trim()||'默认题库'}」</span></ToolbarGroup><ToolbarGroup className="ms-auto"><Button size="sm" variant="ghost" onClick={()=>setAiItems([])}>{t('bank.t068')}</Button></ToolbarGroup></Toolbar>
+      <Toolbar className="mb-3 flex-wrap gap-2"><ToolbarGroup><span className="text-xs text-muted-foreground">{aiItems.length} {t('bank.t067')}{aiForm.bank.trim()||'Default bank'}」</span></ToolbarGroup><ToolbarGroup className="ms-auto"><Button size="sm" variant="ghost" onClick={()=>setAiItems([])}>{t('bank.t068')}</Button></ToolbarGroup></Toolbar>
       <FieldGroup className="gap-2.5">
        {aiItems.map((q:any,i:number)=>{
         const choiceOpts=['single','multiple'].includes(q.type)&&Array.isArray(q.a)?q.a:[];
@@ -310,7 +310,7 @@ export default function AiGenerateDialog({open,onOpenChange,sessionId,onOpenImpo
    </div>
    <DialogFooter className="border-t px-5 py-3">
     {aiTab==='api'&&aiItems.length===0&&<><Button variant="outline" onClick={()=>onOpenChange(false)} disabled={aiLoading}>{t('common.t001')}</Button><Button onClick={generate} disabled={aiLoading||!configured}><Sparkles/>{aiLoading?t('bank.t090'):aiForm.fromWrongBook?t('bank.t091'):t('bank.t092')}</Button></>}
-    {aiTab==='api'&&aiItems.length>0&&<><Button variant="outline" className="me-auto" onClick={()=>setAiItems([])} disabled={saveGenerated.isPending}>{t('bank.t068')}</Button><Button disabled={!aiSelected||saveGenerated.isPending} onClick={()=>{const fbBank=aiForm.bank.trim()||'默认题库',fbSubj=aiForm.subject.trim(),fbLvl=aiForm.level.trim();saveGenerated.mutate(aiItems.filter((q:any)=>q.include).map(({include,...q}:any)=>({...q,bank:q.bank||fbBank,subject:q.subject||fbSubj,level:q.level||fbLvl})));}}>{saveGenerated.isPending?t('common.t002'):t('bank.t093', { p1: aiSelected })}</Button></>}
+    {aiTab==='api'&&aiItems.length>0&&<><Button variant="outline" className="me-auto" onClick={()=>setAiItems([])} disabled={saveGenerated.isPending}>{t('bank.t068')}</Button><Button disabled={!aiSelected||saveGenerated.isPending} onClick={()=>{const fbBank=aiForm.bank.trim()||'Default bank',fbSubj=aiForm.subject.trim(),fbLvl=aiForm.level.trim();saveGenerated.mutate(aiItems.filter((q:any)=>q.include).map(({include,...q}:any)=>({...q,bank:q.bank||fbBank,subject:q.subject||fbSubj,level:q.level||fbLvl})));}}>{saveGenerated.isPending?t('common.t002'):t('bank.t093', { p1: aiSelected })}</Button></>}
     {aiTab==='agent'&&<Button variant="outline" onClick={()=>onOpenChange(false)}>{t('bank.t094')}</Button>}
    </DialogFooter>
   </DialogContent>
