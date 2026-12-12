@@ -44,7 +44,7 @@ class TvTextInputActivity : Activity() {
             setPadding((64 * dp).toInt(), (36 * dp).toInt(), (64 * dp).toInt(), (24 * dp).toInt())
         }
         root.addView(TextView(this).apply {
-            text = if (passwordMode) "家长验证" else "填写答案"
+            text = if (passwordMode) "Parent verification" else "Enter answer"
             textSize = 26f; setTextColor(TvUi.foreground(this@TvTextInputActivity))
         })
         val prompt = intent.getStringExtra("prompt").orEmpty()
@@ -53,7 +53,7 @@ class TvTextInputActivity : Activity() {
             setPadding(0, (8 * dp).toInt(), 0, (12 * dp).toInt())
         }, LinearLayout.LayoutParams(-1, -2))
         edit = EditText(this).apply {
-            hint = if (passwordMode) "输入家长管理密码" else "用遥控器或语音输入，完成后选择“确定”"
+            hint = if (passwordMode) "Enter the parent admin password" else "Use the remote or your voice, then choose “OK”"
             inputType = if (passwordMode) InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
                 else InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
             imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_EXTRACT_UI
@@ -70,10 +70,10 @@ class TvTextInputActivity : Activity() {
             TvUi.button(this, label, primary, action).also { button ->
                 row.addView(button, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = (8 * dp).toInt(); rightMargin = (8 * dp).toInt() })
             }
-        add("确定", true) { finishWith(true) }
-        if (!passwordMode) voiceButton = add("语音输入 / 重录") { voice() }
-        add("清空") { edit.setText("") }
-        add("取消") { finishWith(false) }
+        add("OK", true) { finishWith(true) }
+        if (!passwordMode) voiceButton = add("Voice input / Re-record") { voice() }
+        add("Clear") { edit.setText("") }
+        add("Cancel") { finishWith(false) }
         root.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (20 * dp).toInt() })
         setContentView(root)
         edit.requestFocus()
@@ -101,21 +101,21 @@ class TvTextInputActivity : Activity() {
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 9); return
         }
         capture?.let { session ->
-            if (session.active) { session.stop(); voiceButton.text = "正在识别…"; return }
+            if (session.active) { session.stop(); voiceButton.text = "Recognizing…"; return }
         }
         val session = VoiceCapture.Session(key,
-            onState = { state -> voiceButton.text = if (state == "recording") "停止并识别" else "正在识别…" },
+            onState = { state -> voiceButton.text = if (state == "recording") "Stop and recognize" else "Recognizing…" },
             onResult = { text ->
-                capture = null; voiceButton.text = "语音输入 / 重录"
+                capture = null; voiceButton.text = "Voice input / Re-record"
                 edit.setText(text); edit.setSelection(edit.text.length)
             },
             onError = { message ->
-                capture = null; voiceButton.text = "语音输入 / 重录"
+                capture = null; voiceButton.text = "Voice input / Re-record"
                 android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show()
             })
         if (!session.start()) {
-            voiceButton.text = "语音输入 / 重录"
-            android.widget.Toast.makeText(this, "这台电视没有可用的麦克风，改用系统语音识别", android.widget.Toast.LENGTH_LONG).show()
+            voiceButton.text = "Voice input / Re-record"
+            android.widget.Toast.makeText(this, "This TV has no usable microphone; using system speech recognition instead", android.widget.Toast.LENGTH_LONG).show()
             systemVoice(); return
         }
         capture = session
@@ -127,7 +127,7 @@ class TvTextInputActivity : Activity() {
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE, intent.getStringExtra("language") ?: "zh-CN"), 7)
         } catch (_: Exception) {
-            android.widget.Toast.makeText(this, "这台电视没有语音识别；家长可以在面板里填写 DeepSeek Key 用云端识别", android.widget.Toast.LENGTH_LONG).show()
+            android.widget.Toast.makeText(this, "This TV has no speech recognition. A parent can enter a DeepSeek key in the panel to use cloud recognition.", android.widget.Toast.LENGTH_LONG).show()
         }
     }
 
@@ -136,7 +136,7 @@ class TvTextInputActivity : Activity() {
         if (requestCode != 9) return
         if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) voice()
         else {
-            android.widget.Toast.makeText(this, "没有麦克风权限，改用系统语音识别", android.widget.Toast.LENGTH_LONG).show()
+            android.widget.Toast.makeText(this, "No microphone permission; using system speech recognition instead", android.widget.Toast.LENGTH_LONG).show()
             systemVoice()
         }
     }
