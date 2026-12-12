@@ -51,7 +51,7 @@ internal fun LocalStore.upsertQuestionImpl(item: JSONObject): String {
     val rawImage = item.optString("image").trim()
     details.put("image", if (rawImage.isEmpty()) "" else MediaStore.normalizeImageRef(mediaDir, rawImage, label = "Image"))
     val rawAudio = item.optString("audio").trim()
-    require(rawAudio.isEmpty() || ((rawAudio.startsWith("https://") || rawAudio.startsWith("http://")) && rawAudio.length <= 2048)) { "图片或音频地址无效" }
+    require(rawAudio.isEmpty() || ((rawAudio.startsWith("https://") || rawAudio.startsWith("http://")) && rawAudio.length <= 2048)) { "The image or audio URL is invalid" }
     details.put("audio", rawAudio)
     // 听力题：listen 只交给朗读，屏幕上不显示，与音频地址二选一
     val listen = item.optString("listen").trim()

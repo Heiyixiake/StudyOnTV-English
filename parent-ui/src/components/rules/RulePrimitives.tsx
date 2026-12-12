@@ -76,7 +76,7 @@ export function collectErrorMessages(errors: any) {
         .filter(Boolean)
         .join(' ');
       const message = localizeMessage(error.message);
-      out.push({ key: path.join('.'), text: label ? label + '：' + message : message });
+      out.push({ key: path.join('.'), text: label ? label + ': ' + message : message });
       return;
     }
     if (Array.isArray(error)) {

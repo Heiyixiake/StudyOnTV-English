@@ -222,7 +222,7 @@ export default function DeviceDailyReportSection({
         title={t('device.t049')}
         description={
           data?.hasUrl && !clearUrl
-            ? t('device.t050', { p1: data.urlHint, p2: detectedLabel ? `（${detectedLabel}）` : '' })
+            ? t('device.t050', { p1: data.urlHint, p2: detectedLabel ? ` (${detectedLabel})` : '' })
             : undefined
         }
       >

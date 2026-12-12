@@ -261,7 +261,7 @@ export default function SpeechSettings({sessionId}:{sessionId:number}){
     </div>}
     {azureVisible&&<div className="grid gap-4 py-4 sm:grid-cols-2">{input('azureRegion',t('speech.t084'))}{input('azureVoice',t('speech.t085'))}{input('azureKey','Azure Key',true)}</div>}
     {aliyunVisible&&<div className="grid gap-4 py-4 sm:grid-cols-2">{input('aliyunAppKey',t('speech.t038'))}{input('aliyunAccessKeyId',t('speech.t039'))}{input('aliyunSecret',t('speech.t040'),true)}{input('aliyunVoice',t('speech.t086'))}</div>}
-    {hiddenErrors.length>0&&<div className="py-3"><FieldError>{t('speech.t087')}{hiddenErrors.map(([key,message])=>`${labels[key]||key}：${message}`).join('；')}</FieldError></div>}
+    {hiddenErrors.length>0&&<div className="py-3"><FieldError>{t('speech.t087')}{hiddenErrors.map(([key,message])=>`${labels[key]||key}: ${message}`).join('; ')}</FieldError></div>}
     {((!query.data&&query.isError)||saveError)&&<div className="flex flex-wrap items-center justify-between gap-2 py-3">
      <FieldError>{!query.data?t('speech.t088'):saveError}</FieldError>
      {/* 读不到设置时不能拿默认值去覆盖设备，只能重新拉；存失败则原样重试一次 */}

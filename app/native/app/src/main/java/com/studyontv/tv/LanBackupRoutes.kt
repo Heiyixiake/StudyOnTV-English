@@ -63,7 +63,7 @@ internal fun LanServer.registerBackupRoutes() {
                 err("invalid_host").put(
                     "message",
                     if (LocalOnlyGuard.enabled) "EU Local-Only build: only private LAN IPv4 addresses (10.x / 172.16-31.x / 192.168.x) and valid ports (1024-65535) are supported"
-                    else "请输入有效的设备 IP 或域名（如 192.168.1.20:8099、100.64.x.x 或 https://tv.example.com）"
+                    else "Enter a valid device IP or hostname (e.g. 192.168.1.20:8099, 100.64.x.x or https://tv.example.com)"
                 )
             )
         val probed = probePeerHello(parsed)

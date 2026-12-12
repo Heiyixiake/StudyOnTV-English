@@ -188,6 +188,6 @@ internal object LanAccessPolicy {
         }
         if ("speech" in scopes) parts.add("Read-aloud settings")
         if ("grading" in scopes) parts.add("AI model settings")
-        return if (parts.isEmpty()) "Sync complete" else "Synced" + parts.joinToString("、")
+        return if (parts.isEmpty()) "Sync complete" else "Synced" + parts.joinToString(", ")
     }
 }

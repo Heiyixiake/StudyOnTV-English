@@ -333,7 +333,7 @@ export default function DeviceUpdateSection({
               title={t('device.t211')}
               description={
                 <>
-                  {failedSources.map(item => `${item.source}：${item.message}`).join('；')}{t('device.t212')}</>
+                  {failedSources.map(item => `${item.source}: ${item.message}`).join('; ')}{t('device.t212')}</>
               }
             >
               {null}

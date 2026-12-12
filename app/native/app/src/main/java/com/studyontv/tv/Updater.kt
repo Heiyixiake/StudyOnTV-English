@@ -311,14 +311,14 @@ object Updater {
     fun saveSettings(ctx: Context, input: JSONObject): JSONObject {
         if (input.has("api")) {
             val api = input.optString("api").trim()
-            require(api.isEmpty() || api.startsWith("https://")) { "自定义更新地址需要以 https:// 开头" }
+            require(api.isEmpty() || api.startsWith("https://")) { "The custom update URL must start with https://" }
             Prefs.setUpdateApi(ctx, api)
         }
         if (input.has("mirrors")) {
             val raw = input.get("mirrors")
             val list = if (raw is JSONArray) (0 until raw.length()).map { raw.optString(it) } else raw.toString().split('\n', ',')
             val clean = list.map { it.trim() }.filter { it.isNotEmpty() }
-            clean.forEach { require(it.startsWith("https://")) { "镜像地址需要以 https:// 开头：$it" } }
+            clean.forEach { require(it.startsWith("https://")) { "The mirror URL must start with https://: $it" } }
             require(clean.size <= 10) { "Up to 10 mirrors" }
             Prefs.setUpdateMirrors(ctx, if (input.optBoolean("resetMirrors")) null else clean.joinToString("\n"))
         }

@@ -93,7 +93,7 @@ class UpdateInstallReceiver : BroadcastReceiver() {
                     else -> "Install failed (status $status)"
                 }
             }
-            return if (clean.isEmpty()) text else "$text：$clean"
+            return if (clean.isEmpty()) text else "$text: $clean"
         }
     }
 }

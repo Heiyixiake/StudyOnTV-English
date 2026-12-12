@@ -1,0 +1,12 @@
+[
+{
+"file": "app/native/app/src/main/java\\com\\studyontv\\tv\\SpeechReader.kt",
+"line": 56,
+"body": "。！？!?；;\\n"
+},
+{
+"file": "app/native/app/src/main/java\\com\\studyontv\\tv\\StoreQuestionWrite.kt",
+"line": 101,
+"body": "[\\\\s，。？?！!、；;：:（）()\\\"'“”‘’《》<>]"
+}
+]

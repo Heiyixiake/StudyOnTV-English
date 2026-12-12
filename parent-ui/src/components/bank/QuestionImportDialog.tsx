@@ -49,7 +49,7 @@ export default function QuestionImportDialog({open,onOpenChange,meta,onImported}
    onImported(t('bank.t252', { p1: r.added }));
    const skipped=pendingIssues.current;pendingIssues.current=[];
    if(skipped.length){
-    const shown=skipped.slice(0,3).map(i=>t('bank.t253', { p1: i.index, p2: i.reason })).join('；');
+    const shown=skipped.slice(0,3).map(i=>t('bank.t253', { p1: i.index, p2: i.reason })).join('; ');
     toast.warning(t('bank.importSkipped', { p1: skipped.length, p2: `${shown}${skipped.length>3?t('bank.t254'):''}` }),{duration:8000});
    }
   },

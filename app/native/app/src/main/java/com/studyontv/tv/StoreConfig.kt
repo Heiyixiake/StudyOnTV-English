@@ -196,7 +196,7 @@ internal fun LocalStore.saveConfigImpl(input: JSONObject): JSONObject {
         require(urls.length() <= 50) { "Up to 50 curated videos" }
         for (i in 0 until urls.length()) {
             val url = urls.getString(i)
-            require(url.length <= 2048 && (url.startsWith("https://") || url.startsWith("http://"))) { "请使用 HTTP/HTTPS 视频直链" }
+            require(url.length <= 2048 && (url.startsWith("https://") || url.startsWith("http://"))) { "Use a direct HTTP/HTTPS video link" }
             if (LocalOnlyGuard.enabled) {
                 require(LocalOnlyGuard.isLocalUrl(url)) { "EU Local-Only build: curated videos can only be on this device or the local network" }
             }

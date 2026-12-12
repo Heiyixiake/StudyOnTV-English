@@ -203,7 +203,7 @@ object ApkInstaller {
                     val loc = conn!!.getHeaderField("Location") ?: break
                     val nextUrl = URL(currentUrl, loc)
                     if (nextUrl.protocol !in listOf("http", "https")) {
-                        lastError = "不支持的重定向协议：${nextUrl.protocol}"
+                        lastError = "Unsupported redirect protocol: ${nextUrl.protocol}"
                         return null
                     }
                     currentUrl = nextUrl
@@ -211,10 +211,10 @@ object ApkInstaller {
                 }
                 break
             }
-            if (redirectCode !in 200..299) { lastError = "下载失败（HTTP $redirectCode）"; return null }
+            if (redirectCode !in 200..299) { lastError = "Download failed (HTTP $redirectCode)"; return null }
             val contentType = conn!!.contentType.orEmpty().lowercase(java.util.Locale.US)
             if (contentType.startsWith("text/html") || contentType.startsWith("application/json")) {
-                lastError = "下载链接已过期或返回了网页（$contentType），请重试"
+                lastError = "This download link has expired or returned a web page ($contentType). Please try again."
                 Diag.warn("Update", "download rejected non-apk content-type=$contentType url=${currentUrl.host}")
                 return null
             }
@@ -232,7 +232,7 @@ object ApkInstaller {
                             checkedMagic = true
                             // APK 必然以 ZIP 魔数 PK (0x50 0x4B) 开头，若返回 HTML 立即中止
                             if (read < 2 || buf[0] != 0x50.toByte() || buf[1] != 0x4B.toByte()) {
-                                lastError = "下载内容不是有效的 APK 安装包（可能链接已过期）"
+                                lastError = "The download isn't a valid APK (the link may have expired)"
                                 Diag.warn("Update", "download rejected non-zip magic from ${currentUrl.host}")
                                 return null
                             }
@@ -248,15 +248,15 @@ object ApkInstaller {
             }
             validateDownloadedSize(done, total)?.let { lastError = it; return null }
             val actual = digest.digest().joinToString("") { "%02x".format(it) }
-            if (sha256.isNotEmpty() && !actual.equals(sha256, true)) { lastError = "安装包校验失败（SHA-256 不一致）"; return null }
+            if (sha256.isNotEmpty() && !actual.equals(sha256, true)) { lastError = "APK verification failed (SHA-256 mismatch)"; return null }
             validateArchive(ctx, partial)?.let { lastError = it; return null }
             if (target.exists()) target.delete()
-            if (!partial.renameTo(target)) { lastError = "无法保存安装包"; return null }
+            if (!partial.renameTo(target)) { lastError = "Couldn't save the APK"; return null }
             lastDownloadSha256 = actual
             onProgress(100)
             return target
         } catch (e: Exception) {
-            lastError = "下载中断：" + (e.message ?: e.javaClass.simpleName).take(80)
+            lastError = "Download interrupted: " + (e.message ?: e.javaClass.simpleName).take(80)
             return null
         } finally {
             partial.delete()
@@ -270,12 +270,12 @@ object ApkInstaller {
         lastInstallUsedSession = false
         Prefs.setUpdateInstallError(ctx, "")
         if (!file.exists() || !file.isFile || file.length() <= 0L) {
-            lastError = "安装包不存在或已损坏，请重新下载"
+            lastError = "The APK is missing or corrupt. Please download it again."
             return false
         }
         if (!canInstall(ctx)) {
             // Android 8 起「安装未知应用」是按应用授权的，没开的话调起安装器只会失败，先把话说清楚
-            lastError = "系统还没允许「题了个题」安装应用"
+            lastError = "The system hasn't allowed StudyOnTV to install apps yet"
             Diag.warn("Install", "canRequestPackageInstalls=false, install not started")
             return false
         }

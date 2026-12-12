@@ -17,15 +17,15 @@ object GradingService {
     fun providers(): JSONArray = JSONArray().apply {
         fun p(id: String, name: String, base: String, model: String, vision: String = "", note: String = "", keyUrl: String = "") = put(JSONObject()
             .put("id", id).put("name", name).put("baseUrl", base).put("model", model).put("visionModel", vision).put("note", note).put("keyUrl", keyUrl))
-        p("deepseek", "DeepSeek", "https://api.deepseek.com/v1", "deepseek-flash", "deepseek-flash", "性价比高，支持文字与手写图片（开启“模型支持图像”）", "https://platform.deepseek.com/api_keys")
+        p("deepseek", "DeepSeek", "https://api.deepseek.com/v1", "deepseek-flash", "deepseek-flash", "Best value; supports text and handwritten images (turn on “Image support”)", "https://platform.deepseek.com/api_keys")
         p("dashscope", "Alibaba Cloud Bailian (Qwen)", "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen3.8-flash", "qwen3.8-flash", "", "https://bailian.console.aliyun.com/?apiKey=1")
-        p("zhipu", "Zhipu GLM", "https://open.bigmodel.cn/api/paas/v4", "glm-4.7-flash", "glm-4.6v-flash", "有免费模型", "https://open.bigmodel.cn/usercenter/apikeys")
+        p("zhipu", "Zhipu GLM", "https://open.bigmodel.cn/api/paas/v4", "glm-4.7-flash", "glm-4.6v-flash", "Has free models", "https://open.bigmodel.cn/usercenter/apikeys")
         p("moonshot", "Moonshot Kimi", "https://api.moonshot.cn/v1", "kimi-k3.1-pro", "kimi-k3.1-pro", "", "https://platform.moonshot.cn/console/api-keys")
         p("siliconflow", "SiliconFlow", "https://api.siliconflow.cn/v1", "Qwen/Qwen3-8B", "Qwen/Qwen3-VL-8B-Instruct", "", "https://cloud.siliconflow.cn/account/ak")
-        p("volcengine", "Volcano Ark (Doubao)", "https://ark.cn-beijing.volces.com/api/v3", "doubao-seed-2-1-lite-260915", "doubao-seed-2-1-lite-260915", "模型名填写模型 ID（如 doubao-seed-2-1-lite-260915）；也兼容推理接入点 ID", "https://console.volcengine.com/ark")
+        p("volcengine", "Volcano Ark (Doubao)", "https://ark.cn-beijing.volces.com/api/v3", "doubao-seed-2-1-lite-260915", "doubao-seed-2-1-lite-260915", "Use the model ID (e.g. doubao-seed-2-1-lite-260915); inference endpoint IDs also work", "https://console.volcengine.com/ark")
         p("openrouter", "OpenRouter", "https://openrouter.ai/api/v1", "openai/gpt-6-luna", "openai/gpt-6-luna", "", "https://openrouter.ai/keys")
         p("openai", "OpenAI", "https://api.openai.com/v1", "gpt-6-luna", "gpt-6-luna", "", "https://platform.openai.com/api-keys")
-        p("ollama", "Local Ollama / LM Studio", "http://192.168.1.10:11434/v1", "qwen3:8b", "qwen3-vl:8b", "局域网内的电脑，地址改成那台电脑的 IP；无需 API Key")
+        p("ollama", "Local Ollama / LM Studio", "http://192.168.1.10:11434/v1", "qwen3:8b", "qwen3-vl:8b", "A computer on your LAN - use that computer's IP; no API key needed")
         p("custom", "Custom (OpenAI-compatible)", "", "", "")
     }
 
@@ -100,7 +100,7 @@ object GradingService {
             val reply = extractJson(GradingClient.chat(config, messages, 2048, 60000))
             Diag.info("AI", "grading/test ok host=${GradingClient.hostOf(chatUrl(config.optString("endpoint")))} model=${config.optString("model")} elapsed=${System.currentTimeMillis() - started}ms")
             JSONObject().put("ok", true).put("ms", System.currentTimeMillis() - started)
-                .put("message", "Connected. The model can grade as requested (sample score ${reply.opt("score")}）")
+                .put("message", "Connected. The model can grade as requested (sample score ${reply.opt("score")})")
         } catch (e: Exception) {
             Diag.warn("AI", "grading/test failed=${e.javaClass.simpleName} elapsed=${System.currentTimeMillis() - started}ms detail=${(e.message ?: "").take(160)}")
             JSONObject().put("ok", false).put("ms", System.currentTimeMillis() - started).put("message", e.message ?: "Test failed")
@@ -151,8 +151,8 @@ object GradingService {
 
         var topic = input.optString("topic").trim().take(200)
         if (topic.isEmpty() && weakSamples.isNotEmpty()) {
-            val inferredSubjects = weakSamples.mapNotNull { it.optString("subject").trim().takeIf { s -> s.isNotEmpty() } }.distinct().joinToString("、")
-            val sampleStems = weakSamples.take(3).mapNotNull { it.optString("q").trim().takeIf { q -> q.isNotEmpty() }?.take(36) }.joinToString("；")
+            val inferredSubjects = weakSamples.mapNotNull { it.optString("subject").trim().takeIf { s -> s.isNotEmpty() } }.distinct().joinToString(", ")
+            val sampleStems = weakSamples.take(3).mapNotNull { it.optString("q").trim().takeIf { q -> q.isNotEmpty() }?.take(36) }.joinToString("; ")
             topic = (if (inferredSubjects.isNotEmpty()) "$inferredSubjects weak-topic practice variants (based on: $sampleStems)" else "Variants on the same topic as recent mistakes: $sampleStems").take(200)
         }
         if (fromWrongBook && weakSamples.isEmpty() && topic.isEmpty()) {
@@ -169,11 +169,11 @@ object GradingService {
         val extra = input.optString("extra").trim().take(300)
         val withTip = if (weakSamples.isNotEmpty()) true else input.optBoolean("withTip", true)
         val labels = mapOf("single" to "Single choice", "multiple" to "Multiple choice", "boolean" to "True/false", "text" to "Fill in the blank", "subjective" to "Open-ended")
-        val system = """你是认真出题的中小学老师。只返回 JSON，不要 Markdown 代码块，不要解释。
-格式：{\"items\":[{\"type\":\"single\",\"q\":\"题干\",\"a\":[\"选项\",\"选项\"],\"k\":1,\"difficulty\":2,\"tip\":\"解析\"}]}
-type 只能是：single（单选，答案用 k 表示正确选项下标）、multiple（多选，用 correctIndices 数组）、boolean（判断，a 固定为 [\"正确\",\"错误\"]，k 为 0 或 1）、text（填空，用 answers 数组给出可接受答案）、subjective（主观题，用 modelAnswer 和 rubric）。
-每题必须有 q、type、difficulty（1-5）和完整答案；解析放在 tip，没有就填空字符串。题干和选项不要使用 HTML。
-涉及数学、物理、化学公式时，优先使用标准 LaTeX 语法（行内公式用 $...$，独立公式用 $$...$$，JSON 字符串中反斜杠需双写如 \\frac{1}{2}）；填空题 answers 仍给出学生可直接键入的纯文本答案（如 "1/2"、"3"）。"""
+        val system = """You are a careful primary and secondary school teacher who writes questions. Return JSON only - no Markdown code blocks, no explanation.
+Format: {"items":[{"type":"single","q":"question text","a":["option","option"],"k":1,"difficulty":2,"tip":"explanation"}]}
+type must be one of: single (one correct option, k is its index), multiple (use a correctIndices array), boolean (true/false, a must be exactly ["Correct","Incorrect"], k is 0 or 1), text (fill in the blank, use an answers array of accepted answers), subjective (open-ended, use modelAnswer and rubric).
+Every question needs q, type, difficulty (1-5) and the full answer; put the explanation in tip, or an empty string if there is none. Do not use HTML in the question text or options.
+For maths, physics and chemistry formulas prefer standard LaTeX (inline math wrapped in single dollar signs, display math in double dollar signs; inside JSON strings double the backslashes, e.g. \\frac{1}{2}). For fill-in-the-blank, answers must still be plain text the student can type (e.g. "1/2", "3")."""
 
         val weakPrompt = if (weakSamples.isEmpty()) "" else buildString {
             append("\nBelow are samples of questions your child recently got wrong. Identify the core concept and the common trap behind each one,\n")
@@ -182,7 +182,7 @@ type 只能是：single（单选，答案用 k 表示正确选项下标）、mul
                 val qText = w.optString("q").replace(Regex("\\s+"), " ").trim().take(180)
                 val tipText = w.optString("tip").replace(Regex("\\s+"), " ").trim().take(100)
                 append("${idx + 1}. Mistake: ").append(qText)
-                if (tipText.isNotEmpty()) append(" (original explanation: ").append(tipText).append("）")
+                if (tipText.isNotEmpty()) append(" (original explanation: ").append(tipText).append(")")
                 append('\n')
             }
         }
@@ -191,11 +191,11 @@ type 只能是：single（单选，答案用 k 表示正确选项下标）、mul
         val scopeHint = listOfNotNull(
             subject.takeIf { it.isNotEmpty() }?.let { "Subject: $it" },
             level.takeIf { it.isNotEmpty() }?.let { "Grade: $it" }
-        ).joinToString("，")
+        ).joinToString(", ")
 
         val userContent = "Create $count questions on: $topic. " +
-            (if (scopeHint.isNotEmpty()) "$scopeHint。" else "") +
-            "Types: ${asked.joinToString("、") { labels[it] ?: it }}. Difficulty: $difficultyDesc. " +
+            (if (scopeHint.isNotEmpty()) "$scopeHint. " else "") +
+            "Types: ${asked.joinToString(", ") { labels[it] ?: it }}. Difficulty: $difficultyDesc. " +
             (if (extra.isNotEmpty()) "Extra requirements: $extra. " else "") +
             (if (!withTip) "No explanation needed." else "Add a clear, easy-to-follow explanation to each question.") +
             weakPrompt +

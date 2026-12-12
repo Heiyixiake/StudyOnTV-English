@@ -107,7 +107,7 @@ internal object CloudSpeechProviders {
             else -> null
         }
         if (friendly != null) return friendly
-        val extra = parsed.take(120).let { if (it.isNotEmpty()) "：$it" else "" }
+        val extra = parsed.take(120).let { if (it.isNotEmpty()) ": $it" else "" }
         return "DeepSeek $what failed (HTTP $code)$extra"
     }
 

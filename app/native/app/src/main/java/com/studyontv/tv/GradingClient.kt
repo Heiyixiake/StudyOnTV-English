@@ -30,7 +30,7 @@ internal object GradingClient {
     /** 允许 http 只限局域网 / 本机（本地模型），公网必须 https，避免 API Key 明文经过互联网 */
     fun checkEndpoint(raw: String, localOnly: Boolean = LocalOnlyGuard.enabled): URL {
         val trimmed = raw.trim()
-        val url = try { URL(trimmed) } catch (_: Exception) { throw IllegalArgumentException("请填写完整的接口地址，例如 https://api.deepseek.com/v1") }
+        val url = try { URL(trimmed) } catch (_: Exception) { throw IllegalArgumentException("Enter the full endpoint URL, e.g. https://api.deepseek.com/v1") }
         require(url.userInfo == null && url.ref == null && url.host.isNotEmpty()) { "The endpoint URL format is invalid" }
         if (localOnly && !LocalOnlyGuard.isLocalUrl(trimmed)) {
             throw IllegalArgumentException("EU Local-Only build: only AI services on this device or the local network are allowed (e.g. Ollama on your LAN)")
@@ -207,7 +207,7 @@ internal object GradingClient {
                 "The input is too long for a single request. Please shorten it and try again."
             code in listOf(500, 502, 503, 504) || lower.contains("overloaded") || lower.contains("service unavailable") ->
                 "The AI service is busy (HTTP $code). Please try again later."
-            else -> "The service returned an error (HTTP $code)" + if (detail.isNotEmpty()) "：${detail.take(120)}" else ""
+            else -> "The service returned an error (HTTP $code)" + if (detail.isNotEmpty()) ": ${detail.take(120)}" else ""
         }
     }
 

@@ -54,7 +54,7 @@ object Pgyer {
             if (version.isEmpty() || !Updater.isNewer(version, current)) return null
             val url = data.optString("downloadURL").trim()
                 .replaceFirst("http://", "https://")
-            require(url.startsWith("https://www.pgyer.com/app/installUpdate/")) { "蒲公英没有返回可用的安装地址" }
+            require(url.startsWith("https://www.pgyer.com/app/installUpdate/")) { "Pgyer didn't return a usable install URL" }
             val notes = data.optString("releaseNote").ifEmpty { "Update" }
             Diag.info("Update", "Pgyer found v$version build=${data.optString("build")} force=${data.optBoolean("needForceUpdate")}")
             return Updater.Info(version, current, data.optBoolean("needForceUpdate", false),

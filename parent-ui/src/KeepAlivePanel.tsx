@@ -80,7 +80,7 @@ function selfCheckText(device: any) {
     );
   }
   lines.push(t('keepalive.t013', { p1: keepAliveSummary(device).text }));
-  for (const check of keepAliveChecks(device)) lines.push(`- ${check.title}：${check.detail}`);
+  for (const check of keepAliveChecks(device)) lines.push(`- ${check.title}: ${check.detail}`);
   lines.push(debugText(device));
   if (device.monitor?.lastError) lines.push(t('keepalive.t014', { p1: device.monitor.lastError }));
   return lines.join('\n');

@@ -129,7 +129,7 @@ export default function HomeActionNotices({
           <ShieldAlert className="size-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium text-foreground">
-              {t('home.permAlertTitle', { p1: permissionIssues.slice(0, 2).join('、') })}
+              {t('home.permAlertTitle', { p1: permissionIssues.slice(0, 2).join(', ') })}
             </p>
             <p className="text-xs text-muted-foreground">{t('home.permAlertDesc')}</p>
           </div>

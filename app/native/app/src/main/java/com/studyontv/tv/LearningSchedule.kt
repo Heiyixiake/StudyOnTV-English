@@ -158,14 +158,14 @@ internal fun LearningEngine.scheduleText(config: JSONObject): String {
         while (end + 1 < 7 && slots[end + 1] == slots[start]) end++
         val label = when (end - start) {
             0 -> labels[start]
-            1 -> labels[start] + "、" + labels[end]
+            1 -> labels[start] + ", " + labels[end]
             else -> labels[start] + "to" + labels[end]
         }
         val ranges = slotRanges(slots[start])
-        parts += if (ranges.isEmpty()) "$label unavailable" else label + " " + ranges.joinToString("、")
+        parts += if (ranges.isEmpty()) "$label unavailable" else label + " " + ranges.joinToString(", ")
         start = end + 1
     }
-    val text = parts.joinToString("，")
+    val text = parts.joinToString(", ")
     return if (text.length <= 80) text else text.take(78) + "…"
 }
 

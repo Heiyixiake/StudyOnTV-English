@@ -63,7 +63,7 @@ internal object DailyReportFormatter {
         val trimmed = raw.trim()
         require(trimmed.isNotEmpty() && trimmed.length <= 2048) { "Enter a valid webhook URL" }
         val url = try { URL(trimmed) } catch (_: Exception) {
-            throw IllegalArgumentException("Webhook 地址格式不正确，请以 https:// 开头")
+            throw IllegalArgumentException("The webhook URL is invalid - it must start with https://")
         }
         require(url.protocol in listOf("http", "https") && url.userInfo == null && url.ref == null && url.host.isNotEmpty()) {
             "Use an HTTP/HTTPS URL without a username or password"
@@ -112,7 +112,7 @@ internal object DailyReportFormatter {
         }
         report.children.forEachIndexed { idx, c ->
             if (idx > 0) append("\n")
-            append(if (markdown) "**${c.name}**" else "【${c.name}】").append("\n")
+            append(if (markdown) "**${c.name}**" else "[${c.name}]").append("\n")
             if (c.answered == 0 && c.watchMinutes < 0.5 && c.pendingReviews == 0) {
                 append("No quiz or viewing records today\n")
             } else {
@@ -166,7 +166,7 @@ internal object DailyReportFormatter {
         val body = responseBody.trim()
         if (httpCode !in 200..299) {
             val detail = body.take(120)
-            return "Push failed (HTTP $httpCode)" + if (detail.isNotEmpty()) "：$detail" else ""
+            return "Push failed (HTTP $httpCode)" + if (detail.isNotEmpty()) ": $detail" else ""
         }
         val json = (if (body.startsWith("{")) try { JSONObject(body) } catch (_: Exception) { null } else null)
             ?: return null

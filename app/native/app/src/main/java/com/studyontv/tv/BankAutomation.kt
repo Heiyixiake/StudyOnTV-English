@@ -68,7 +68,7 @@ object BankAutomation {
 
     internal fun formatFailureMessage(prefix: String, fallback: String, e: Throwable): String {
         val detail = e.message?.trim()?.take(160).orEmpty()
-        return if (detail.isNotEmpty()) "$prefix：$detail；$fallback" else "$prefix，$fallback"
+        return if (detail.isNotEmpty()) "$prefix: $detail. $fallback" else "$prefix. $fallback"
     }
 
     /** 与 BankMarket / GradingService 一致：公网远程题库必须走 HTTPS 防篡改，明文 HTTP 只允许局域网或本机地址。 */

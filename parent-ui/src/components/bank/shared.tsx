@@ -49,7 +49,7 @@ export function answerOf(q:any){
   if(Array.isArray(q.optionImages)&&q.optionImages[i])return t('bank.t370', { p1: String.fromCharCode(65+i) });
   return t('bank.t325', { p1: String.fromCharCode(65+i) });
  };
- if(q.type==='multiple')return(q.correctIndices||[]).map((i:number)=>fmtOpt(i)).join('、');
+ if(q.type==='multiple')return(q.correctIndices||[]).map((i:number)=>fmtOpt(i)).join(', ');
  return typeof q.k==='number'&&q.k>=0&&q.k<a.length?fmtOpt(q.k):(a[q.k]||'');
 }
 

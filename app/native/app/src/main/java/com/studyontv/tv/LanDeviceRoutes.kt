@@ -175,7 +175,7 @@ internal fun LanServer.registerDeviceRoutes() {
         if (input.has("consent")) Prefs.setCrashUploadConsent(context, input.optBoolean("consent"))
         if (input.has("endpoint")) {
             val endpoint = input.optString("endpoint").trim()
-            require(endpoint.isEmpty() || endpoint.startsWith("https://") || endpoint.startsWith("http://")) { "上传地址需要以 http:// 或 https:// 开头" }
+            require(endpoint.isEmpty() || endpoint.startsWith("https://") || endpoint.startsWith("http://")) { "The upload URL must start with http:// or https://" }
             Prefs.setCrashEndpoint(context, endpoint)
         }
         if (input.has("token")) Prefs.setCrashToken(context, input.optString("token").trim())
