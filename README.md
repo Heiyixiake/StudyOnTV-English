@@ -1,3 +1,5 @@
+**English | [简体中文](README.zh-CN.md)**
+
 # StudyOnTV — English Edition
 
 A fully English edition of [chadyi/StudyOnTV](https://github.com/chadyi/StudyOnTV) ("题了个题"): answer a question to earn more screen time on your TV.
