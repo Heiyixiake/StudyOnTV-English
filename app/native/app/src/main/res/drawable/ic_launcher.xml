@@ -1,21 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Brand base: deep indigo plate + brighter inner plate -->
-    <path
-        android:fillColor="#1D3EAF"
-        android:pathData="M28,4 H80 A24,24 0 0 1 104,28 V80 A24,24 0 0 1 80,104 H28 A24,24 0 0 1 4,80 V28 A24,24 0 0 1 28,4 Z" />
-    <path
-        android:fillColor="#2F5BEE"
-        android:pathData="M26,10 H82 A16,16 0 0 1 98,26 V82 A16,16 0 0 1 82,98 H26 A16,16 0 0 1 10,82 V26 A16,16 0 0 1 26,10 Z" />
-    <!-- TV body -->
+    <!-- Fallback full icon: gradient plate + white TV + green check -->
+    <path android:pathData="M28,4 H80 A24,24 0 0 1 104,28 V80 A24,24 0 0 1 80,104 H28 A24,24 0 0 1 4,80 V28 A24,24 0 0 1 28,4 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="4"
+                android:startY="4"
+                android:endX="104"
+                android:endY="104">
+                <item android:offset="0" android:color="#3E6BFF" />
+                <item android:offset="1" android:color="#17308F" />
+            </gradient>
+        </aapt:attr>
+    </path>
     <path
         android:fillColor="#FFFFFF"
         android:pathData="M35,31 H73 A9,9 0 0 1 82,40 V64 A9,9 0 0 1 73,73 H35 A9,9 0 0 1 26,64 V40 A9,9 0 0 1 35,31 Z" />
-    <!-- Check mark: answered correctly -->
     <path
         android:fillColor="#00000000"
         android:strokeColor="#0FA968"
@@ -23,7 +29,6 @@
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:pathData="M41,52 L49,60 L67,41" />
-    <!-- Stand -->
     <path
         android:fillColor="#FFFFFF"
         android:pathData="M48,73 H60 V77 H48 Z" />
