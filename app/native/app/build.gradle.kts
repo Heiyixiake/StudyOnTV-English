@@ -10,6 +10,14 @@ val localProps = Properties().also { props ->
     if (f.exists()) f.inputStream().use { props.load(it) }
 }
 
+// 共存包：设置 appIdPrefix（Gradle 属性或 APP_ID_PREFIX 环境变量，如 com.quizfirst）
+// 即可让 TV / Mobile 用独立 applicationId 构建，和原版「题了个题」
+// (com.studyontv.tv / com.studyontv.mobile) 同时装在一台设备上做对照测试。
+// namespace 保持不变：运行时组件类名仍是 com.studyontv.tv.*，
+// 因此 manifest 里的 .MainActivity、无障碍 settingsActivity 等相对/绝对类名都不受影响。
+val appIdPrefix = (project.findProperty("appIdPrefix")?.toString()
+    ?: System.getenv("APP_ID_PREFIX"))?.trim()?.takeIf { it.isNotEmpty() }
+
 android {
     namespace = "com.studyontv.tv"
     compileSdk = 36
@@ -41,11 +49,11 @@ android {
     productFlavors {
         create("tv") {
             dimension = "device"
-            applicationId = "com.studyontv.tv"
+            applicationId = appIdPrefix?.let { "$it.tv" } ?: "com.studyontv.tv"
         }
         create("mobile") {
             dimension = "device"
-            applicationId = "com.studyontv.mobile"
+            applicationId = appIdPrefix?.let { "$it.mobile" } ?: "com.studyontv.mobile"
         }
     }
 
@@ -64,7 +72,8 @@ android {
     buildTypes {
         debug {
             isMinifyEnabled = false
-            applicationIdSuffix = ".debug"
+            // 共存包本身已与原版包名不同，不再叠 .debug 后缀
+            if (appIdPrefix == null) applicationIdSuffix = ".debug"
         }
         release {
             isMinifyEnabled = false

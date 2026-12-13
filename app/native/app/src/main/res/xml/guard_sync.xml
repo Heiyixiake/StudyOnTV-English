@@ -8,7 +8,7 @@
 -->
 <sync-adapter xmlns:android="http://schemas.android.com/apk/res/android"
     android:contentAuthority="settings"
-    android:accountType="com.studyontv.tv"
+    android:accountType="com.quizfirst.tv"
     android:userVisible="false"
     android:supportsUploading="true"
     android:allowParallelSyncs="false"

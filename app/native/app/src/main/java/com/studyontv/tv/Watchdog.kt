@@ -51,7 +51,7 @@ class Watchdog : JobService() {
             } catch (e: Exception) { android.util.Log.w("StudyOnTV", "Cannot schedule revive alarm", e) }
         }
 
-        const val REVIVE_ACTION = "com.studyontv.tv.REVIVE"
+        const val REVIVE_ACTION = "com.quizfirst.tv.REVIVE"
 
         fun bootCount(context: Context): Int = try {
             android.provider.Settings.Global.getInt(context.contentResolver, "boot_count", -1)

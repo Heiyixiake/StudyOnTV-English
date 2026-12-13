@@ -482,7 +482,7 @@ object ApkInstaller {
         }
     }
 
-    const val ACTION_INSTALL_RESULT = "com.studyontv.tv.INSTALL_RESULT"
+    const val ACTION_INSTALL_RESULT = "com.quizfirst.tv.INSTALL_RESULT"
 
     // PackageInstaller.ACTION_CONFIRM_INSTALL 是系统隐藏 API，这里按 Android 源码中的固定 action 字符串探测
     private const val ACTION_CONFIRM_INSTALL = "android.content.pm.action.CONFIRM_INSTALL"

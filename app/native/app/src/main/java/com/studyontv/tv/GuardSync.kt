@@ -75,7 +75,7 @@ object GuardSync {
     private const val AUTHORITY = "settings"
 
     /** 必须与 res/xml/guard_account.xml、res/xml/guard_sync.xml 里的 accountType 一致 */
-    private const val ACCOUNT_TYPE = "com.studyontv.tv"
+    private const val ACCOUNT_TYPE = "com.quizfirst.tv"
 
     /** 周期同步（秒）。请求 300s，系统会钳到最小值 900s。 */
     private const val PERIODIC_SYNC_SECONDS = 300L

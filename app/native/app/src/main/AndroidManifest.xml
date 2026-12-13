@@ -99,7 +99,7 @@
             android:excludeFromRecents="true"
             android:launchMode="singleTask"
             android:screenOrientation="unspecified"
-            android:taskAffinity="com.studyontv.tv.gate"
+            android:taskAffinity="${applicationId}.gate"
             android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" />
 
         <activity android:name=".EducationalVideoActivity" android:exported="false" android:configChanges="orientation|screenSize" />
