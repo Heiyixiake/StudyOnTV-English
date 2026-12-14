@@ -97,9 +97,9 @@ class AdbClient internal constructor(
         remotePath: String,
         onProgress: (percent: Int) -> Unit = {}
     ) {
-        require(localFile.isFile) { "本地安装包不存在：${localFile.path}" }
+        require(localFile.isFile) { "Local APK not found: ${localFile.path}" }
         val total = localFile.length()
-        require(total > 0L) { "本地安装包为空文件" }
+        require(total > 0L) { "Local APK is an empty file" }
         FileInputStream(localFile).use { fis ->
             pushStream(
                 source = fis,
@@ -119,7 +119,7 @@ class AdbClient internal constructor(
         mtimeSeconds: Long = System.currentTimeMillis() / 1000L,
         onProgress: (percent: Int) -> Unit = {}
     ) {
-        require(remotePath.startsWith("/")) { "远端路径必须以 / 开头" }
+        require(remotePath.startsWith("/")) { "Remote path must start with /" }
         transport.setSoTimeout(60_000)
         val localId = nextLocalId++
         writePacket(Packet(A_OPEN, localId, 0, "sync:\u0000".toByteArray(Charsets.UTF_8)))
@@ -183,17 +183,17 @@ class AdbClient internal constructor(
                                         val msgLen = arg.coerceIn(0, 4096)
                                         if (bytes.size >= 8 + msgLen) {
                                             val reason = String(bytes, 8, msgLen, Charsets.UTF_8)
-                                            throw IOException("电视接收安装包失败：$reason")
+                                            throw IOException("TV failed to receive APK: $reason")
                                         }
                                     }
-                                    else -> throw IOException("电视返回未知同步状态：$tag")
+                                    else -> throw IOException("TV returned unknown sync state: $tag")
                                 }
                             }
                         }
                     }
                     A_CLSE -> {
                         if (pkt.arg1 == localId) {
-                            throw IOException("推送完成前电视提前关闭了 ADB 连接")
+                            throw IOException("The TV closed the ADB connection before the transfer finished")
                         }
                     }
                 }
@@ -223,7 +223,7 @@ class AdbClient internal constructor(
             when (pkt.command) {
                 A_OKAY -> if (pkt.arg1 == localId) return pkt.arg0
                 A_CLSE -> if (pkt.arg1 == localId) {
-                    throw IOException("电视拒绝打开 ADB 通道（请确认已允许调试）")
+                    throw IOException("The TV refused the ADB channel (make sure debugging is allowed)")
                 }
                 A_WRTE -> {
                     // 防御性清理上一条通道残留数据包
@@ -245,7 +245,7 @@ class AdbClient internal constructor(
                 when (pkt.command) {
                     A_OKAY -> if (pkt.arg1 == localId) break
                     A_CLSE -> if (pkt.arg1 == localId) {
-                        throw IOException("文件传输过程中电视断开了 ADB 连接")
+                        throw IOException("The TV disconnected during file transfer")
                     }
                     A_WRTE -> {
                         // 极少数情况同步通道在传输中提前发 FAIL
@@ -254,7 +254,7 @@ class AdbClient internal constructor(
                             String(pkt.payload, 0, 4, Charsets.US_ASCII) == "FAIL"
                         ) {
                             val msg = String(pkt.payload, 8, pkt.payload.size - 8, Charsets.UTF_8)
-                            throw IOException("电视中止接收文件：$msg")
+                            throw IOException("TV aborted the file transfer: $msg")
                         }
                     }
                 }
@@ -311,8 +311,8 @@ class AdbClient internal constructor(
             authWaitTimeoutMs: Int = 60_000,
             onWaitingForApproval: () -> Unit = {}
         ): AdbClient {
-            require(LanNet.isPrivateLanIp(host)) { "仅允许连接家庭局域网内设备（拒绝：$host）" }
-            require(port in 1024..65535) { "无效 ADB 端口：$port" }
+            require(LanNet.isPrivateLanIp(host)) { "Only devices on the local home network are allowed (rejected: $host)" }
+            require(port in 1024..65535) { "Invalid ADB port: $port" }
             val socket = Socket()
             try {
                 socket.tcpNoDelay = true
@@ -351,14 +351,14 @@ class AdbClient internal constructor(
                     readPacket(transport.input, ADB_VERSION_SKIP_CHECKSUM)
                 } catch (e: SocketTimeoutException) {
                     if (sentPublicKey) {
-                        throw IOException("等待授权超时，请在设备弹窗点「一律允许」后重试", e)
+                        throw IOException("Authorization timed out. Please tap \"Always allow\" in the dialog on the device, then retry", e)
                     }
-                    throw IOException("连接超时，请确认同 Wi-Fi 且已开启调试", e)
+                    throw IOException("Connection timed out. Make sure both devices share the same Wi-Fi and debugging is on", e)
                 } catch (e: EOFException) {
                     if (sentPublicKey) {
-                        throw IOException("设备取消了授权，或调试端口已被占用", e)
+                        throw IOException("The device cancelled authorization, or the debugging port is in use", e)
                     }
-                    throw IOException("设备断开连接，请确认已开启调试且未被占用", e)
+                    throw IOException("The device disconnected. Make sure debugging is on and the port is free", e)
                 }
 
                 when (pkt.command) {
@@ -370,7 +370,7 @@ class AdbClient internal constructor(
                     }
                     A_AUTH -> {
                         if (pkt.arg0 != AUTH_TOKEN) {
-                            throw IOException("电视返回异常 ADB 认证类型：${pkt.arg0}")
+                            throw IOException("TV returned unexpected ADB auth type: ${pkt.arg0}")
                         }
                         if (!triedSignature) {
                             triedSignature = true
@@ -382,11 +382,11 @@ class AdbClient internal constructor(
                             transport.setSoTimeout(authWaitTimeoutMs)
                             writePacket(transport.output, Packet(A_AUTH, AUTH_RSAPUBLICKEY, 0, crypto.androidPublicKey))
                         } else {
-                            throw IOException("电视拒绝了 ADB 公钥授权")
+                            throw IOException("TV rejected the ADB public key authorization")
                         }
                     }
                     else -> {
-                        throw IOException("ADB 握手收到非预期指令：0x${pkt.command.toString(16)}")
+                        throw IOException("Unexpected command in ADB handshake: 0x${pkt.command.toString(16)}")
                     }
                 }
             }
@@ -426,15 +426,15 @@ class AdbClient internal constructor(
             val magic = bb.int
 
             if (magic != (command xor -1)) {
-                throw IOException("ADB 数据包校验魔数不匹配（可能对方端口不是 ADB 服务）")
+                throw IOException("ADB packet magic mismatch (the port may not be an ADB service)")
             }
             if (dataLen !in 0..MAX_FRAME_PAYLOAD) {
-                throw IOException("ADB 数据包长度异常：$dataLen")
+                throw IOException("Invalid ADB packet length: $dataLen")
             }
             val payload = if (dataLen == 0) EMPTY else readFully(input, dataLen)
             val skipChecksum = dataCheck == 0 && negotiatedVersion >= ADB_VERSION_SKIP_CHECKSUM
             if (!skipChecksum && checksum(payload) != dataCheck) {
-                throw IOException("ADB 数据包内容校验和失败")
+                throw IOException("ADB packet checksum failed")
             }
             return Packet(command, arg0, arg1, payload)
         }
@@ -444,7 +444,7 @@ class AdbClient internal constructor(
             var offset = 0
             while (offset < length) {
                 val n = input.read(out, offset, length - offset)
-                if (n < 0) throw EOFException("ADB 连接已关闭")
+                if (n < 0) throw EOFException("ADB connection closed")
                 offset += n
             }
             return out

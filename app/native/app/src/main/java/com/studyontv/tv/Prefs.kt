@@ -19,6 +19,10 @@ object Prefs {
     fun onboarded(c: Context): Boolean = sp(c).getBoolean("onboarded", false)
     fun setOnboarded(c: Context, v: Boolean) = sp(c).edit().putBoolean("onboarded", v).apply()
 
+    /** First-run parent-app QR setup screen: shown once before the permission guide. */
+    fun setupQrSeen(c: Context): Boolean = sp(c).getBoolean("setup_qr_seen", false)
+    fun setSetupQrSeen(c: Context, v: Boolean) = sp(c).edit().putBoolean("setup_qr_seen", v).apply()
+
     
 
     fun deviceName(c: Context): String =

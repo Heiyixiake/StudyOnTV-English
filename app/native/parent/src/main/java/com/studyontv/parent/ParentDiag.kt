@@ -324,18 +324,18 @@ object ParentDiag {
 
     fun uploadRuntimeLogsIfDue(context: Context, force: Boolean = false, onDone: ((Boolean, String) -> Unit)? = null) {
         if (BuildConfig.LOCAL_ONLY) {
-            onDone?.invoke(false, "仅本地版已关闭上报")
+            onDone?.invoke(false, "Reporting disabled in local-only mode")
             return
         }
         if (!force && !telemetryEnabled(context)) return
         val endpoint = BuildConfig.CRASH_ENDPOINT.trim()
         if (endpoint.isBlank()) {
-            onDone?.invoke(false, "未配置上报地址")
+            onDone?.invoke(false, "No report endpoint configured")
             return
         }
         if (!force && System.currentTimeMillis() - lastUploadAt(context) < RUNTIME_UPLOAD_INTERVAL_MS) return
         if (!runtimeUploading.compareAndSet(false, true)) {
-            onDone?.invoke(false, "正在上报…")
+            onDone?.invoke(false, "Uploading…")
             return
         }
         val app = context.applicationContext
@@ -350,14 +350,14 @@ object ParentDiag {
                     setLastUploadAt(app, System.currentTimeMillis())
                     info("Telemetry", "parent runtime log upload ok (${zipBytes.size} bytes, HTTP $code)")
                     ok = true
-                    msg = "日志已上报"
+                    msg = "Logs uploaded"
                 } else {
                     warn("Telemetry", "parent runtime log upload failed: HTTP $code")
-                    msg = "上报失败（HTTP $code）"
+                    msg = "Upload failed (HTTP $code)"
                 }
             } catch (e: Exception) {
                 warn("Telemetry", "parent runtime log upload error: ${e.javaClass.simpleName}: ${e.message}")
-                msg = "上报失败：${e.message ?: e.javaClass.simpleName}"
+                msg = "Upload failed: ${e.message ?: e.javaClass.simpleName}"
             } finally {
                 runtimeUploading.set(false)
             }
@@ -369,32 +369,32 @@ object ParentDiag {
         val enabled = telemetryEnabled(activity)
         val items = ArrayList<String>()
         if (!BuildConfig.LOCAL_ONLY) {
-            items.add("检查更新")
-            items.add("上报日志")
-            items.add(if (enabled) "自动上报日志：开" else "自动上报日志：关")
+            items.add("Check for updates")
+            items.add("Upload logs")
+            items.add(if (enabled) "Auto upload logs: On" else "Auto upload logs: Off")
         } else {
-            items.add("仅本地版（已关闭联网）")
+            items.add("Local-only mode (networking off)")
         }
         AlertDialog.Builder(activity)
-            .setTitle("家长端 v${BuildConfig.VERSION_NAME}")
+            .setTitle("Parent v${BuildConfig.VERSION_NAME}")
             .setItems(items.toTypedArray()) { _, which ->
                 if (BuildConfig.LOCAL_ONLY) return@setItems
                 when (which) {
                     0 -> {
-                        Toast.makeText(activity, "检查中…", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(activity, "Checking…", Toast.LENGTH_SHORT).show()
                         ParentUpdater.check(activity, forceRefresh = true) { info, err ->
                             activity.runOnUiThread {
                                 if (activity.isFinishing) return@runOnUiThread
                                 when {
                                     info != null -> ParentUpdater.showUpdateDialog(activity, info)
-                                    !err.isNullOrBlank() -> Toast.makeText(activity, "检查失败：$err", Toast.LENGTH_LONG).show()
-                                    else -> Toast.makeText(activity, "已是最新版", Toast.LENGTH_SHORT).show()
+                                    !err.isNullOrBlank() -> Toast.makeText(activity, "Check failed: $err", Toast.LENGTH_LONG).show()
+                                    else -> Toast.makeText(activity, "Already up to date", Toast.LENGTH_SHORT).show()
                                 }
                             }
                         }
                     }
                     1 -> {
-                        Toast.makeText(activity, "正在上报日志…", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(activity, "Uploading logs…", Toast.LENGTH_SHORT).show()
                         uploadRuntimeLogsIfDue(activity, force = true) { _, message ->
                             activity.runOnUiThread { Toast.makeText(activity, message, Toast.LENGTH_SHORT).show() }
                         }
@@ -403,13 +403,13 @@ object ParentDiag {
                         setTelemetryEnabled(activity, !enabled)
                         Toast.makeText(
                             activity,
-                            if (!enabled) "已开启自动上报" else "已关闭自动上报",
+                            if (!enabled) "Auto upload enabled" else "Auto upload disabled",
                             Toast.LENGTH_SHORT
                         ).show()
                     }
                 }
             }
-            .setNegativeButton("关闭", null)
+            .setNegativeButton("Close", null)
             .show()
     }
 }

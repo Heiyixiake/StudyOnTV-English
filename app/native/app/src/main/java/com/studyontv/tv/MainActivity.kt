@@ -47,7 +47,13 @@ open class MainActivity : Activity() {
             startActivity(Intent(this, ParentActivity::class.java)); finish(); return
         }
         if (!Prefs.onboarded(this)) {
-            startActivity(Intent(this, OnboardingActivity::class.java)); finish(); return
+            // Show the parent-app QR setup page once on first run (USB/retail flow),
+            // then continue to the permission guide.
+            val next = if (!Prefs.setupQrSeen(this)) {
+                Prefs.setSetupQrSeen(this, true)
+                SetupQrActivity::class.java
+            } else OnboardingActivity::class.java
+            startActivity(Intent(this, next)); finish(); return
         }
         if (handleWatchdogRevive(intent)) return
         DeviceRuntime.ensure(this)

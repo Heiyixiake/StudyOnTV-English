@@ -161,7 +161,9 @@ object SpeechReader {
     fun normalizeLanguageTag(raw: String): String {
         val tag = raw.trim()
         return when {
-            tag.isEmpty() -> "zh-CN"
+            // English-only build: an unspecified / device language falls back to English.
+            // Fixes math & imported banks with no language tag being read aloud in Chinese.
+            tag.isEmpty() -> "en-US"
             tag.startsWith("zh-Hans") || tag == "zh" || tag == "zh-CN" -> "zh-CN"
             tag.startsWith("zh-Hant-TW") || tag == "zh-TW" -> "zh-TW"
             tag.startsWith("zh-Hant-HK") || tag == "zh-HK" || tag.startsWith("zh-Hant-MO") -> "zh-HK"
@@ -190,9 +192,9 @@ object SpeechReader {
 
     fun recognitionLanguage(requested: String): String {
         val want = requested.trim()
-        if (want.isEmpty()) return defaultLanguage().takeIf { it in RECOGNITION_LANGUAGES } ?: "zh-CN"
+        if (want.isEmpty()) return defaultLanguage().takeIf { it in RECOGNITION_LANGUAGES } ?: "en-US"
         if (want in RECOGNITION_LANGUAGES) return want
-        val fallback = defaultLanguage().takeIf { it in RECOGNITION_LANGUAGES } ?: "zh-CN"
+        val fallback = defaultLanguage().takeIf { it in RECOGNITION_LANGUAGES } ?: "en-US"
         Diag.warn("Speech", "recognition language $want not supported, degraded to $fallback")
         return fallback
     }

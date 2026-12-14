@@ -96,9 +96,9 @@ class AdbCrypto(
          */
         internal fun encodeAndroidPublicKeyStruct(pub: RSAPublicKey): ByteArray {
             val modulus = pub.modulus
-            require(modulus.bitLength() == 2048) { "ADB 仅支持 2048 位 RSA 公钥（当前 ${modulus.bitLength()} 位）" }
+            require(modulus.bitLength() == 2048) { "ADB Only 2048-bit RSA keys are supported (got ${modulus.bitLength()} bits)" }
             val exponent = pub.publicExponent.toInt()
-            require(exponent > 0) { "无效的 RSA 公钥指数" }
+            require(exponent > 0) { "Invalid RSA public exponent" }
 
             val r32 = BigInteger.ONE.shiftLeft(32)
             val n0 = modulus.mod(r32)
@@ -129,7 +129,7 @@ class AdbCrypto(
          * 对 `adbd` 下发的 20 字节 `AUTH_TOKEN` 进行 PKCS#1 v1.5 SHA-1 DigestInfo 签名。
          */
         fun signToken(priv: RSAPrivateKey, token: ByteArray): ByteArray {
-            require(token.size == 20) { "ADB AUTH_TOKEN 长度应为 20 字节，实际 ${token.size}" }
+            require(token.size == 20) { "ADB AUTH_TOKEN should be 20 bytes, got ${token.size}" }
             val sig = Signature.getInstance("NONEwithRSA")
             sig.initSign(priv)
             sig.update(SHA1_DIGEST_INFO_PREFIX)

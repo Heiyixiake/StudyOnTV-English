@@ -15,7 +15,7 @@ import java.util.Locale
 
 /**
  * 为无线 ADB 一键装机获取受控端最新 APK：
- * 1. 优先查蒲公英公开检查接口（国内网络直连快）；
+ * 1. 优先查PGY公开检查接口（国内网络直连快）；
  * 2. 回退到 GitHub `update.json`（jsDelivr CDN + raw.githubusercontent）；
  * 3. 支持家长直接选取手机里已下载好的本地 `.apk` 文件（零网络依赖）。
  */
@@ -45,7 +45,7 @@ object ReleaseApkFetcher {
         try {
             fetchFromPgyer(flavor)?.let { return it }
         } catch (e: Exception) {
-            errors.add("蒲公英：${e.message}")
+            errors.add("PGY: ${e.message}")
         }
         for (url in MANIFEST_URLS) {
             try {
@@ -54,7 +54,7 @@ object ReleaseApkFetcher {
                 errors.add("${URL(url).host}：${e.message}")
             }
         }
-        throw IOException("获取安装包失败，可改选「本地安装包」")
+        throw IOException("Failed to get APK. You can select a local APK instead")
     }
 
     private fun fetchFromPgyer(flavor: TvProvisioner.TargetFlavor): ReleaseMeta? {
@@ -83,7 +83,7 @@ object ReleaseApkFetcher {
             if (code !in 200..299) throw IOException("HTTP $code")
             val root = JSONObject(body)
             if (root.optInt("code", -1) != 0) {
-                throw IOException(root.optString("message").ifEmpty { "接口返回失败" })
+                throw IOException(root.optString("message").ifEmpty { "Request failed" })
             }
             val data = root.optJSONObject("data") ?: return null
             val url = data.optString("downloadURL").trim().replaceFirst("http://", "https://")
@@ -95,7 +95,7 @@ object ReleaseApkFetcher {
                 downloadUrl = url,
                 sha256 = data.optString("sha256").trim().lowercase(Locale.ROOT),
                 expectedSize = 0L,
-                source = "蒲公英"
+                source = "PGY"
             )
         } finally {
             conn.disconnect()
@@ -156,7 +156,7 @@ object ReleaseApkFetcher {
         try {
             while (true) {
                 val u = URL(currentUrl)
-                require(u.protocol == "https") { "仅允许通过 HTTPS 下载安装包" }
+                require(u.protocol == "https") { "APKs can only be downloaded over HTTPS" }
                 val c = (u.openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
                     connectTimeout = 10_000
@@ -169,14 +169,14 @@ object ReleaseApkFetcher {
                     val loc = c.getHeaderField("Location").orEmpty().trim()
                     c.disconnect()
                     if (loc.isEmpty() || ++redirects > MAX_REDIRECTS) {
-                        throw IOException("下载重定向异常（HTTP $code）")
+                        throw IOException("Download redirect error (HTTP $code)")
                     }
                     currentUrl = URL(u, loc).toString()
                     continue
                 }
                 if (code !in 200..299) {
                     c.disconnect()
-                    throw IOException("安装包下载失败（HTTP $code）")
+                    throw IOException("APK download failed (HTTP $code)")
                 }
                 conn = c
                 break
@@ -196,7 +196,7 @@ object ReleaseApkFetcher {
                         if (n <= 0) break
                         written += n
                         if (written > MAX_APK_BYTES) {
-                            throw IOException("安装包体积超过 150MB 限制，已中止")
+                            throw IOException("APK exceeds the 150MB limit, aborted")
                         }
                         output.write(buf, 0, n)
                         digest.update(buf, 0, n)
@@ -212,11 +212,11 @@ object ReleaseApkFetcher {
             }
 
             if (written < 1024L || !hasZipMagic(tmp)) {
-                throw IOException("下载到的文件不是有效 APK 安装包")
+                throw IOException("Downloaded file is not a valid APK")
             }
             val actualSha = digest.digest().joinToString("") { "%02x".format(it) }
             if (meta.sha256.length == 64 && !actualSha.equals(meta.sha256, ignoreCase = true)) {
-                throw IOException("安装包 SHA-256 校验不通过，请重试")
+                throw IOException("APK SHA-256 check failed, please retry")
             }
 
             if (target.exists()) target.delete()
@@ -241,7 +241,7 @@ object ReleaseApkFetcher {
         val tmp = File(dir, "local-selected.apk.tmp")
         try {
             val stream = context.contentResolver.openInputStream(uri)
-                ?: throw IOException("无法读取选中的 APK 文件")
+                ?: throw IOException("Cannot read the selected APK file")
             var total = 0L
             val buf = ByteArray(16 * 1024)
             stream.use { input ->
@@ -250,13 +250,13 @@ object ReleaseApkFetcher {
                         val n = input.read(buf)
                         if (n <= 0) break
                         total += n
-                        if (total > MAX_APK_BYTES) throw IOException("文件超过 150MB 限制")
+                        if (total > MAX_APK_BYTES) throw IOException("File exceeds the 150MB limit")
                         output.write(buf, 0, n)
                     }
                 }
             }
             if (total < 1024L || !hasZipMagic(tmp)) {
-                throw IOException("所选文件不是有效的 Android APK 安装包")
+                throw IOException("The selected file is not a valid Android APK")
             }
             if (dst.exists()) dst.delete()
             if (!tmp.renameTo(dst)) {

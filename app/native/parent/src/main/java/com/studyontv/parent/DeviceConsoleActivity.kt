@@ -135,7 +135,7 @@ class DeviceConsoleActivity : Activity() {
         fun removeDevice() {
             runOnUiThread {
                 DeviceStore.remove(this@DeviceConsoleActivity, deviceId)
-                Toast.makeText(this@DeviceConsoleActivity, "已移除设备", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@DeviceConsoleActivity, "Device removed", Toast.LENGTH_SHORT).show()
                 finish()
             }
         }
@@ -157,7 +157,7 @@ class DeviceConsoleActivity : Activity() {
         val port = intent.getIntExtra(EXTRA_PORT, if (scheme == "https") 443 else LanNet.DEFAULT_HTTP_PORT)
         val parsed = LanNet.parseManualHost("$scheme://${LanNet.formatHostPort(ip, port, scheme)}", port)
         if (parsed == null) {
-            Toast.makeText(this, "无效的设备地址", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Invalid device address", Toast.LENGTH_SHORT).show()
             finish()
             return
         }
@@ -179,7 +179,7 @@ class DeviceConsoleActivity : Activity() {
 
                 override fun onCopyUrl() {
                     val adminUrl = targetHost.adminUrl
-                    ParentUi.copyToClipboard(this@DeviceConsoleActivity, "StudyOnTV Admin", adminUrl, "已复制 $adminUrl")
+                    ParentUi.copyToClipboard(this@DeviceConsoleActivity, "QuizFirst Admin", adminUrl, "Copied $adminUrl")
                 }
 
                 override fun onReconnect() {
@@ -328,7 +328,7 @@ class DeviceConsoleActivity : Activity() {
                 ParentDiag.warn("FileChooser", "no file picker available accept=$acceptRaw mime=$mimeType")
                 Toast.makeText(
                     this@DeviceConsoleActivity,
-                    "打不开文件选择器，请复制网址到浏览器导入",
+                    "Cannot open the file picker. Copy the URL and import in a browser",
                     Toast.LENGTH_LONG
                 ).show()
                 return false
@@ -337,7 +337,7 @@ class DeviceConsoleActivity : Activity() {
             override fun onJsAlert(view: WebView, url: String, message: String, result: JsResult): Boolean {
                 AlertDialog.Builder(this@DeviceConsoleActivity)
                     .setMessage(message)
-                    .setPositiveButton("知道了") { _, _ -> result.confirm() }
+                    .setPositiveButton("Got it") { _, _ -> result.confirm() }
                     .setOnCancelListener { result.cancel() }
                     .show()
                 return true
@@ -346,8 +346,8 @@ class DeviceConsoleActivity : Activity() {
             override fun onJsConfirm(view: WebView, url: String, message: String, result: JsResult): Boolean {
                 AlertDialog.Builder(this@DeviceConsoleActivity)
                     .setMessage(message)
-                    .setPositiveButton("确定") { _, _ -> result.confirm() }
-                    .setNegativeButton("取消") { _, _ -> result.cancel() }
+                    .setPositiveButton("OK") { _, _ -> result.confirm() }
+                    .setNegativeButton("Cancel") { _, _ -> result.cancel() }
                     .setOnCancelListener { result.cancel() }
                     .show()
                 return true
@@ -366,8 +366,8 @@ class DeviceConsoleActivity : Activity() {
                 AlertDialog.Builder(this@DeviceConsoleActivity)
                     .setMessage(message)
                     .setView(input)
-                    .setPositiveButton("确定") { _, _ -> result.confirm(input.text?.toString().orEmpty()) }
-                    .setNegativeButton("取消") { _, _ -> result.cancel() }
+                    .setPositiveButton("OK") { _, _ -> result.confirm(input.text?.toString().orEmpty()) }
+                    .setNegativeButton("Cancel") { _, _ -> result.cancel() }
                     .setOnCancelListener { result.cancel() }
                     .show()
                 return true
@@ -376,7 +376,7 @@ class DeviceConsoleActivity : Activity() {
 
         webView.setDownloadListener(DownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
             if (!url.startsWith("${targetHost.baseUrl}/")) {
-                Toast.makeText(this, "请用浏览器导出", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Please export using a browser", Toast.LENGTH_SHORT).show()
                 return@DownloadListener
             }
             val fileName = URLUtil.guessFileName(url, contentDisposition, mimeType)
@@ -391,7 +391,7 @@ class DeviceConsoleActivity : Activity() {
                 @Suppress("DEPRECATION")
                 startActivityForResult(saveIntent, REQ_SAVE_DOWNLOAD)
             } catch (_: Exception) {
-                Toast.makeText(this, "系统不支持保存文件", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "This device cannot save files", Toast.LENGTH_SHORT).show()
             }
         })
     }
@@ -441,7 +441,7 @@ class DeviceConsoleActivity : Activity() {
     }
 
     private fun saveHttpDownload(downloadUrl: String, userAgent: String?, destUri: Uri) {
-        Toast.makeText(this, "正在导出…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "Exporting…", Toast.LENGTH_SHORT).show()
         val cookie = CookieManager.getInstance().getCookie(downloadUrl)
         io.execute {
             var conn: HttpURLConnection? = null
@@ -459,13 +459,13 @@ class DeviceConsoleActivity : Activity() {
                     throw Exception("HTTP ${conn.responseCode}")
                 }
                 val outStream = contentResolver.openOutputStream(destUri)
-                    ?: throw Exception("无法写入目标位置")
+                    ?: throw Exception("Cannot write to the target location")
                 conn.inputStream.use { input ->
                     outStream.use { output -> input.copyTo(output) }
                 }
-                runOnUiThread { Toast.makeText(this, "已保存", Toast.LENGTH_SHORT).show() }
+                runOnUiThread { Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show() }
             } catch (e: Exception) {
-                runOnUiThread { Toast.makeText(this, "导出失败：${e.message}", Toast.LENGTH_LONG).show() }
+                runOnUiThread { Toast.makeText(this, "Export failed: ${e.message}", Toast.LENGTH_LONG).show() }
             } finally {
                 conn?.disconnect()
             }

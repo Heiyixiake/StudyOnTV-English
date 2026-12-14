@@ -70,6 +70,13 @@
             android:launchMode="singleTask"
             android:screenOrientation="unspecified" />
 
+        <!-- First-run parent-app QR setup screen (USB/retail onboarding). -->
+        <activity
+            android:name=".SetupQrActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|navigation"
+            android:exported="false"
+            android:screenOrientation="unspecified" />
+
         <!-- 桌面入口单独做成 alias：家长可以在面板里关掉它来隐藏图标（防止孩子误点 / 卸载），
              关掉只影响这一条入口，MainActivity、前台服务和无障碍都不受影响。 -->
         <activity-alias

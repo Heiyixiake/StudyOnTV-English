@@ -168,8 +168,12 @@
     if (!raw || !String(raw).trim()) return T('common.optionLabel', { letter: String.fromCharCode(65 + i) });
     return String.fromCharCode(65 + i) + '. ' + raw;
   }
+  // English-only build: any question without an explicit zh tag is read in English.
+  // This fixes math / imported banks (e.g. "42 - 26 = ?") that carry no language field
+  // being spoken with Chinese punctuation and prefixes.
   function isEnglishQuestion(item) {
-    return /^en(?:-|$)/i.test(item && item.language || '');
+    var lang = String((item && item.language) || '');
+    return !/^zh(?:-|_|$)/i.test(lang);
   }
   function joinSpokenParts(parts, item) {
     var english = isEnglishQuestion(item);

@@ -303,7 +303,7 @@ internal object CloudSpeechProviders {
     private fun azure(config: JSONObject, text: String, language: String): ByteArray {
         val region = config.getString("azureRegion")
         require(region.matches(Regex("[a-z0-9-]+")))
-        val tag = language.ifBlank { SpeechReader.defaultLanguage() }.let { if (it.startsWith("zh") || it.startsWith("en")) it else "zh-CN" }
+        val tag = language.ifBlank { "en-US" }.let { if (it.startsWith("zh") || it.startsWith("en")) it else "en-US" }
         val voice = config.optString("azureVoice").ifBlank { when {
             tag.startsWith("en") -> "en-US-JennyNeural"
             tag == "zh-HK" -> "zh-HK-HiuMaanNeural"

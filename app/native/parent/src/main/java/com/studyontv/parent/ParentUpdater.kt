@@ -20,7 +20,7 @@ import java.util.Locale
 
 /**
  * 家长端独立 App 自动检查更新（零新增权限，保持 INTERNET + ACCESS_NETWORK_STATE 红线）：
- * 发现新版本后在首页弹出轻提示卡片，点击跳转到蒲公英（或 GitHub Release）由手机浏览器手动下载覆盖安装。
+ * 发现新版本后在首页弹出轻提示卡片，点击跳转到PGY（或 GitHub Release）由手机浏览器手动下载覆盖安装。
  */
 object ParentUpdater {
     private const val PREFS = "sotv_parent_update"
@@ -64,7 +64,7 @@ object ParentUpdater {
 
     fun check(context: Context, forceRefresh: Boolean = false, onResult: (UpdateInfo?, String?) -> Unit) {
         if (BuildConfig.LOCAL_ONLY) {
-            onResult(null, "仅本地版不支持在线更新")
+            onResult(null, "Online updates unavailable in local-only mode")
             return
         }
         val app = context.applicationContext
@@ -87,7 +87,7 @@ object ParentUpdater {
         val savedPgyerUrl = prefs.getString(KEY_PGYER_URL, "").orEmpty().trim()
         val errors = ArrayList<String>()
 
-        // 已有蒲公英 appKey 时优先直查蒲公英（国内直连快、无 CDN 延迟）
+        // 已有PGY appKey 时优先直查PGY（国内直连快、无 CDN 延迟）
         if (savedKey.isNotEmpty()) {
             try {
                 val pgyerRes = fetchFromPgyer(savedKey, savedPgyerUrl, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
@@ -97,7 +97,7 @@ object ParentUpdater {
                     return pgyerRes to null
                 }
             } catch (e: Exception) {
-                errors.add("蒲公英：${e.message}")
+                errors.add("PGY: ${e.message}")
                 ParentDiag.warn("Update", "pgyer check failed: ${e.message}")
             }
         }
@@ -117,12 +117,12 @@ object ParentUpdater {
             }
         }
 
-        // 若蒲公英接口已明确返回「无新版」且未抛错，则无需报失败
-        if (savedKey.isNotEmpty() && errors.none { it.startsWith("蒲公英：") }) {
+        // 若PGY接口已明确返回「无新版」且未抛错，则无需报失败
+        if (savedKey.isNotEmpty() && errors.none { it.startsWith("PGY:") }) {
             saveCheckResult(context, null)
             return null to null
         }
-        return null to errors.firstOrNull().orEmpty().ifBlank { "检查失败，请检查网络" }
+        return null to errors.firstOrNull().orEmpty().ifBlank { "Check failed. Please check your network" }
     }
 
     private fun fetchFromPgyer(
@@ -155,7 +155,7 @@ object ParentUpdater {
                 ?.use { it.readBytes().toString(Charsets.UTF_8) }.orEmpty()
             require(code in 200..299) { "HTTP $code" }
             val root = JSONObject(body)
-            require(root.optInt("code", -1) == 0) { root.optString("message").ifEmpty { "接口返回失败" } }
+            require(root.optInt("code", -1) == 0) { root.optString("message").ifEmpty { "Request failed" } }
             val data = root.optJSONObject("data") ?: return null
             if (!data.optBoolean("haveNewVersion", false)) return null
             val ver = data.optString("version").trim().removePrefix("v")
@@ -169,7 +169,7 @@ object ParentUpdater {
                 pageUrl = page,
                 fallbackUrl = RELEASES_FALLBACK_URL,
                 pgyerKey = appKey,
-                source = "蒲公英"
+                source = "PGY"
             )
         } finally {
             conn.disconnect()
@@ -271,7 +271,7 @@ object ParentUpdater {
             pageUrl = primary,
             fallbackUrl = fallback,
             pgyerKey = pgyerKey,
-            source = if (primary.startsWith("https://www.pgyer.com/")) "蒲公英" else "GitHub Release"
+            source = if (primary.startsWith("https://www.pgyer.com/")) "PGY" else "GitHub Release"
         )
     }
 

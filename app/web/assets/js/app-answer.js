@@ -105,12 +105,12 @@
       var fbParts = [];
       if (app.readScope() === 'questionOptionsAnswer') {
         var spokenAnswer = written ? app.speakable(result.answerText || '')
-          : (result.correctIndices || []).map(function (i) { return app.formatSpokenOption(item, i); }).join('，');
-        if (spokenAnswer) fbParts.push('正确答案：' + spokenAnswer);
+          : (result.correctIndices || []).map(function (i) { return app.formatSpokenOption(item, i); }).join(', ');
+        if (spokenAnswer) fbParts.push('Correct answer: ' + spokenAnswer);
       }
       var spokenTip = result.tip ? app.speakable(result.tip) : '';
-      if (spokenTip) fbParts.push('解析：' + spokenTip);
-      if (fbParts.length) app.nativeCall('readInLanguage', [fbParts.join('。'), item.language || '']);
+      if (spokenTip) fbParts.push('Explanation: ' + spokenTip);
+      if (fbParts.length) app.nativeCall('readInLanguage', [fbParts.join('. '), item.language || '']);
     }
     var fbRead = $('fbReadAloud');
     if (fbRead) fbRead.style.display = app.canRead() ? '' : 'none';
@@ -265,16 +265,16 @@
       if (app.readScope() === 'questionOptionsAnswer') {
         var listenCorrect = (feedback.correctIndices || []).map(function (i) {
           return app.formatSpokenOption(readItem, i);
-        }).join('，') || app.speakable(feedback.answerText || '');
-        if (listenCorrect) listenParts.push('正确答案：' + listenCorrect);
+        }).join(', ') || app.speakable(feedback.answerText || '');
+        if (listenCorrect) listenParts.push('Correct answer: ' + listenCorrect);
       }
       if (feedback.tip) {
         var listenTip = app.speakable(feedback.tip);
-        if (listenTip) listenParts.push('解析：' + listenTip);
+        if (listenTip) listenParts.push('Explanation: ' + listenTip);
       }
       if (listenParts.length) {
         rt.lastListenAttempt = null;
-        app.nativeCall('readInLanguage', [listenParts.join('。'), readItem.language || '']);
+        app.nativeCall('readInLanguage', [listenParts.join('. '), readItem.language || '']);
         return;
       }
       if (!app.playListen(readItem)) app.toast('这道题的听力已经播放完 ' + app.listenCap(readItem) + ' 次');
@@ -286,12 +286,12 @@
       if (app.readScope() === 'questionOptionsAnswer') {
         var correct = (feedback.correctIndices || []).map(function (i) {
           return app.formatSpokenOption(readItem, i);
-        }).join('，') || app.speakable(feedback.answerText || '');
-        if (correct) spoken = app.joinSpokenParts([spoken, '正确答案：' + correct], readItem);
+        }).join(', ') || app.speakable(feedback.answerText || '');
+        if (correct) spoken = app.joinSpokenParts([spoken, 'Correct answer: ' + correct], readItem);
       }
       if (feedback.tip) {
         var fbManualTip = app.speakable(feedback.tip);
-        if (fbManualTip) spoken = app.joinSpokenParts([spoken, '解析：' + fbManualTip], readItem);
+        if (fbManualTip) spoken = app.joinSpokenParts([spoken, 'Explanation: ' + fbManualTip], readItem);
       }
     }
     rt.lastListenAttempt = null;

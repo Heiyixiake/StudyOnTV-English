@@ -1,9 +1,10 @@
-name: Build English APK (TV + Mobile)
+name: Build English APK (TV + Mobile + Parent)
 
-# Builds unsigned debug APKs (no signing secrets required) for both TV and
-# Mobile flavors and attaches them to the `en-build` release, so they can be
-# installed directly. Trigger manually from the Actions tab, or on any push
-# to `main`.
+# Builds unsigned debug APKs (no signing secrets required) for TV, Mobile and
+# Parent flavors and attaches them to the `en-build` release, so they can be
+# installed directly. The Parent APK is also the download target of the QR code
+# shown in the TV first-run setup screen. Trigger manually from the Actions tab,
+# or on any push to `main`.
 on:
   workflow_dispatch:
   push:
@@ -54,9 +55,9 @@ jobs:
           npm ci
           npm run build
 
-      - name: Build TV + Mobile Debug APKs
+      - name: Build TV + Mobile + Parent Debug APKs
         working-directory: app/native
-        run: gradle assembleTvDebug assembleMobileDebug --no-daemon
+        run: gradle assembleTvDebug assembleMobileDebug :parent:assembleDebug --no-daemon
 
       - name: Collect APKs
         run: |
@@ -65,6 +66,9 @@ jobs:
              release-artifacts/QuizFirst-TV.apk
           cp app/native/app/build/outputs/apk/mobile/debug/app-mobile-debug.apk \
              release-artifacts/QuizFirst-Mobile.apk
+          PARENT_APK=$(find app/native/parent/build/outputs/apk -name '*.apk' | head -n 1)
+          if [ -z "$PARENT_APK" ]; then echo "Parent APK not found"; exit 1; fi
+          cp "$PARENT_APK" release-artifacts/QuizFirst-Parent.apk
           ls -lh release-artifacts
 
       - name: Publish APKs to Release
@@ -76,6 +80,7 @@ jobs:
             English Edition — UI + questions + guidance all in English.
             - QuizFirst-TV.apk — for Android TV / TV box / projector
             - QuizFirst-Mobile.apk — for Android phone / tablet
+            - QuizFirst-Parent.apk — parent control app (scan the QR on the TV to download)
             Debug builds are unsigned-free and ready to install directly.
           files: release-artifacts/*.apk
           fail_on_unmatched_files: true

@@ -1,7 +1,7 @@
 package com.studyontv.parent
 
 /**
- * 常见国内电视 / 盒子 / 投影仪开启无线 ADB（TCP 5555）的三步速查指南。
+ * 常见国内电视 / TV Box / Projector仪开启无线 ADB（TCP 5555）的三步速查指南。
  */
 object BrandGuides {
     data class Guide(
@@ -14,64 +14,64 @@ object BrandGuides {
     val ALL: List<Guide> = listOf(
         Guide(
             id = "xiaomi",
-            brand = "小米 / 红米",
+            brand = "Xiaomi / Redmi",
             steps = listOf(
-                "设置 → 关于 → 连按 7 次版本号",
-                "账号与安全 → 开「未知来源」与「ADB 调试」"
+                "Settings → About → tap Build Number 7 times",
+                "Account & Security → enable 'Unknown sources' and 'ADB debugging'"
             ),
             tip = ""
         ),
         Guide(
             id = "tcl",
-            brand = "TCL / 雷鸟",
+            brand = "TCL / Thunderbird",
             steps = listOf(
-                "设置 → 关于 → 连按版本号开开发者选项",
-                "开发者选项 → 开「网络 ADB 调试」"
+                "Settings → About → tap Build Number to enable Developer Options",
+                "Developer Options → enable 'Network ADB debugging'"
             ),
             tip = ""
         ),
         Guide(
             id = "hisense",
-            brand = "海信 / Vidda",
+            brand = "Hisense / Vidda",
             steps = listOf(
-                "设置 → 关于本机 → 连按确认键",
-                "开发者选项 → 开「ADB 调试」"
+                "Settings → About → tap OK repeatedly",
+                "Developer Options → enable 'ADB debugging'"
             ),
             tip = ""
         ),
         Guide(
             id = "skyworth",
-            brand = "创维 / 酷开",
+            brand = "Skyworth / Coocaa",
             steps = listOf(
-                "设置 → 系统信息 → 连按 7 次确认键",
-                "开启「ADB 调试」"
+                "Settings → System Info → tap OK 7 times",
+                "Enable 'ADB debugging'"
             ),
             tip = ""
         ),
         Guide(
             id = "sony",
-            brand = "索尼",
+            brand = "Sony",
             steps = listOf(
-                "设置 → 关于 → 连按 7 次系统版本",
-                "开发者选项 → 开「USB 调试」"
+                "Settings → About → tap System Version 7 times",
+                "Developer Options → enable 'USB debugging'"
             ),
             tip = ""
         ),
         Guide(
             id = "box",
-            brand = "盒子 / 投影",
+            brand = "TV Box / Projector",
             steps = listOf(
-                "设置 → 关于 → 连按版本号",
-                "开发者选项 → 开「ADB / 网络调试」"
+                "Settings → About → tap Build Number",
+                "Developer Options → enable 'ADB / network debugging'"
             ),
             tip = ""
         ),
         Guide(
             id = "phone",
-            brand = "手机 / 平板",
+            brand = "Phone / Tablet",
             steps = listOf(
-                "开发者选项 → 开「无线调试」看 IP:端口",
-                "下方填 IP:端口（5555 端口直接填 IP）"
+                "Developer Options → enable 'Wireless debugging', note IP:port",
+                "Enter IP:port below (for port 5555 just enter the IP)"
             ),
             tip = ""
         )

@@ -10,7 +10,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 
 /**
- * 零三方依赖的原生下拉刷新容器：
+ * 零三方依赖的原生Pull to refresh容器：
  * 仅在内部 ScrollView 滚动到顶部（scrollY == 0）时响应向下拖拽，
  * 松手超过阈值触发刷新，结束后平滑收起提示条。
  */
@@ -33,7 +33,7 @@ internal class ParentPullRefreshLayout(
         orientation = VERTICAL
         setBackgroundColor(p.bg)
         headerView = TextView(context).apply {
-            text = "下拉刷新"
+            text = "Pull to refresh"
             textSize = 12.5f
             gravity = Gravity.CENTER
             setTextColor(p.textMuted)
@@ -49,11 +49,11 @@ internal class ParentPullRefreshLayout(
     fun setRefreshing(active: Boolean) {
         refreshing = active
         if (active) {
-            headerView.text = "正在扫描设备…"
+            headerView.text = "Scanning for devices…"
             setHeaderHeight(ParentUi.dp(context, 40))
         } else {
             pulling = false
-            headerView.text = "下拉刷新"
+            headerView.text = "Pull to refresh"
             setHeaderHeight(0)
         }
     }
@@ -90,7 +90,7 @@ internal class ParentPullRefreshLayout(
             MotionEvent.ACTION_MOVE -> {
                 val dy = ((ev.y - downY) * 0.5f).toInt().coerceIn(0, maxPullPx)
                 setHeaderHeight(dy)
-                headerView.text = if (dy >= triggerPx) "松开扫描设备" else "下拉刷新"
+                headerView.text = if (dy >= triggerPx) "Release to scan" else "Pull to refresh"
                 return true
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
