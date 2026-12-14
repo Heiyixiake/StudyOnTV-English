@@ -8,6 +8,10 @@ Everything the user sees is English — the native UI, the WebView study pages, 
 
 This repository is a **standalone copy** made for further optimization. It is not a GitHub fork, so changes here never touch the upstream project and you are free to restructure it.
 
+The English **Parent app** is included: it fixes permissions over ADB, remote-controls the TV and can push APKs. Combined with the TV first-run QR page, this gives a USB-delivery flow where the end user only installs one APK on the TV and scans a code.
+
+Downloads (release `en-build`): [QuizFirst-TV.apk](https://github.com/Heiyixiake/StudyOnTV-English/releases/download/en-build/QuizFirst-TV.apk) · [QuizFirst-Mobile.apk](https://github.com/Heiyixiake/StudyOnTV-English/releases/download/en-build/QuizFirst-Mobile.apk) · [QuizFirst-Parent.apk](https://github.com/Heiyixiake/StudyOnTV-English/releases/download/en-build/QuizFirst-Parent.apk)
+
 ---
 
 ## What's different from upstream
@@ -44,18 +48,59 @@ Everything else that a user can actually read should be moved into `strings.xml`
 
 ---
 
+## End-to-end flow (USB → phone → TV)
+
+Designed for USB delivery with minimal user actions: the TV seeds the setup, the phone completes it, and day-to-day use stays on the TV.
+
+```text
+[USB] QuizFirst-TV.apk
+   │  1. install from the TV file manager
+   ▼
+[TV] first launch -> SetupQrActivity QR page
+   │  2. three-step English tutorial + QR code; Open / Skip buttons
+   ▼
+[Phone] scan -> install QuizFirst-Parent.apk
+   │  3. phone and TV on the same Wi-Fi
+   ▼
+[Parent app] ADB wizard: enter TV IP:5555 -> tap "Always allow" on TV
+   │  4. permission plan pushed; APKs can be installed via pm install -r
+   ▼
+[TV] normal use; remote control from the parent app when needed
+```
+
+- The QR page appears once (`setupQrSeen`) and points to the fixed `QuizFirst-Parent.apk` release URL, so old QR codes stay valid.
+- The parent app has a built-in Kotlin ADB client (`AdbClient` + `SocketTransport`); no PC is required.
+- Some MIUI TV ROMs hide the device-admin settings UI even when `dpm set-active-admin` succeeds — a ROM limitation, not an app bug.
+
+---
+
+## Branches and tags
+
+The repository page shows "1 branch / 2 tags":
+
+| Name | Type | Meaning |
+| --- | --- | --- |
+| `main` | branch | The single development line; moves forward with every push |
+| `en-build` | tag | Release snapshot of the English APKs ("QuizFirst (debug APKs)") |
+| `cotest-build` | tag | Release snapshot of the Co-Test APKs |
+
+A branch is a moving line of development; a tag is a fixed bookmark on one commit, used for releases. Development stays on `main`; Actions re-attaches new APKs to the existing `en-build` tag/Release so download URLs never change.
+
+---
+
 ## Build
 
 ### GitHub Actions (recommended)
 
-`.github/workflows/build-english-apk.yml` builds both flavors and publishes them to the `en-build` release.
+`.github/workflows/build-english-apk.yml` builds three flavors and publishes them to the `en-build` release.
 
-- Trigger: push to `main`, or run **Build English APK (TV + Mobile)** manually from the Actions tab.
+- Trigger: push to `main` (documentation-only changes skip the build), or run **Build English APK (TV + Mobile + Parent)** manually from the Actions tab.
 - Outputs:
-  - `StudyOnTV-EN-TV-debug.apk` — Android TV / TV box / projector
-  - `StudyOnTV-EN-Mobile-debug.apk` — phone / tablet
+  - `QuizFirst-TV.apk` — Android TV / TV box / projector
+  - `QuizFirst-Mobile.apk` — phone / tablet
+  - `QuizFirst-Parent.apk` — parent app, also the QR code download target
 
-Both are **debug** builds: no signing secrets needed, package name carries a `.debug` suffix, and they can be installed alongside an official release build.
+All are **debug** builds: no signing secrets needed, package name carries a `.debug` suffix, and they can be installed alongside an official release build.
 
 ### Local
 
@@ -67,22 +112,24 @@ cd parent-ui
 npm ci
 npm run build
 
-# 2. build both debug APKs
+# 2. build TV / Mobile / Parent debug APKs
 cd ../app/native
-gradle assembleTvDebug assembleMobileDebug --no-daemon
+gradle assembleTvDebug assembleMobileDebug :parent:assembleDebug --no-daemon
 
 # outputs
 #   app/build/outputs/apk/tv/debug/app-tv-debug.apk
 #   app/build/outputs/apk/mobile/debug/app-mobile-debug.apk
+#   parent/build/outputs/apk/debug/parent-debug.apk
 ```
 
 ---
 
 ## Installing
 
-1. Copy the APK to a USB drive, or download it directly on the device.
+1. Copy `QuizFirst-TV.apk` to a USB drive, or download it directly on the TV.
 2. Sideload it (TV: `adb install`, or a file manager on the device).
-3. If an APK from a different signing key with the same package name is already installed, uninstall it first — otherwise you get `INSTALL_FAILED_UPDATE_INCOMPATIBLE`.
+3. Install `QuizFirst-Parent.apk` on your phone and follow the flow above to connect to the TV and fix permissions.
+4. If an APK from a different signing key with the same package name is already installed, uninstall it first — otherwise you get `INSTALL_FAILED_UPDATE_INCOMPATIBLE`.
 
 ---
 

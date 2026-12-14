@@ -16,15 +16,24 @@
 
 原项目的玩法是：电视看到一定时间就全屏弹出一道题，答对才能继续看，答错则追加等待时间——用"学习换娱乐时长"的方式做儿童防沉迷。
 
-这个版本做了三件事：
+这个版本做了四件事：
 
 1. **界面全英文** —— 原生界面、WebView 学习页、局域网家长面板，全部锁定英文
 2. **题库全英文** —— 内置题库和 4 套示例题库改写为英文题目
-3. **独立仓库** —— 不是 GitHub fork，历史从零开始，方便后续自由改造
+3. **家长端英文化 + ADB 遥控** —— 新增英文家长端 APK，可修权限、推送安装包、遥控电视
+4. **独立仓库** —— 不是 GitHub fork，历史从零开始，方便后续自由改造
 
 > **重要**：无论你的电视或手机系统语言是中文还是英文，App 都保持英文。设备语言、本地存储的偏好、URL 参数都无法把它切回中文。
 
 **下载地址**：https://github.com/Heiyixiake/StudyOnTV-English/releases/tag/en-build
+
+该 Release 固定包含三个免签名 debug APK：
+
+| APK | 用途 | 直接下载 |
+|---|---|---|
+| `QuizFirst-TV.apk` | 电视 / 电视盒子 / 投影仪 | [下载](https://github.com/Heiyixiake/StudyOnTV-English/releases/download/en-build/QuizFirst-TV.apk) |
+| `QuizFirst-Mobile.apk` | 手机 / 平板 | [下载](https://github.com/Heiyixiake/StudyOnTV-English/releases/download/en-build/QuizFirst-Mobile.apk) |
+| `QuizFirst-Parent.apk` | 家长端：修权限 + ADB 遥控 + 推包 | [下载](https://github.com/Heiyixiake/StudyOnTV-English/releases/download/en-build/QuizFirst-Parent.apk) |
 
 ---
 
@@ -67,18 +76,98 @@
 
 ---
 
+## 完整流程（U 盘交付 → 手机配置 → 日常使用）
+
+这是为"U 盘交付给用户、用户只做最少操作"设计的链路：电视端负责播种，家长端负责配置，之后日常只用电视。
+
+```text
+[U 盘] QuizFirst-TV.apk
+   │  ① 电视上用文件管理器安装
+   ▼
+[电视] 首次启动 → SetupQrActivity 二维码引导页
+   │  ② 三步英文教程 + 二维码；遥控器可选 Open / Skip
+   ▼
+[手机] 扫码 → 下载 QuizFirst-Parent.apk
+   │  ③ 安装家长端，手机与电视连同一 WiFi
+   ▼
+[家长端] ADB 向导：输入电视 IP:5555 → 电视点"一律允许"
+   │  ④ 自动下发权限计划，需要时还能 push + pm install 换包
+   ▼
+[电视] 正常使用；改设置时用家长端遥控
+```
+
+### 步骤 1：U 盘装电视版
+
+- 把 `QuizFirst-TV.apk` 拷进 U 盘，插到电视上，用电视的文件管理器打开安装；
+- 或在同一 WiFi 下执行 `adb install -r QuizFirst-TV.apk`；
+- 如果设备上装过**同包名但不同签名**的版本，先卸载，否则报 `INSTALL_FAILED_UPDATE_INCOMPATIBLE`。
+
+### 步骤 2：电视首次启动的二维码页
+
+首次打开会出现 `SetupQrActivity` 引导页，只显示一次（之后由 `setupQrSeen` 标记跳过）：
+
+- 三步英文教程：**Open download page** / **Install parent app** / **Grant permissions via ADB**；
+- 两个遥控器可聚焦按钮：`Open download page`（打开下载页）和 `Skip for now · set up permissions`（跳过，自己去设置权限）；
+- 二维码指向本仓库 Release 中 `QuizFirst-Parent.apk` 的**固定链接**，后续更新 APK 不会让旧二维码失效。
+
+### 步骤 3：手机扫码装家长端
+
+- 用手机相机/浏览器扫码，下载并安装 `QuizFirst-Parent.apk`；
+- 手机和电视必须在**同一局域网**；
+- 电视端先开启开发者选项中的 **ADB / 网络调试**（红米电视：设置 → 关于本机 → 连点版本号 → 开发者选项 → ADB 调试）。
+
+### 步骤 4：家长端连电视并修权限
+
+家长端内置纯 Kotlin ADB 客户端（`AdbClient` + `SocketTransport`），全程不需要电脑：
+
+1. 在家长端输入电视的 `IP:5555`（例如 `192.168.2.122:5555`），点连接；
+2. 电视上弹出调试授权框，勾选"一律允许"并确认；
+3. 连接成功后下发权限计划：悬浮窗、通知使用权、后台白名单、`WRITE_SECURE_SETTINGS`、防卸载 Device Admin 等；
+4. 需要换版本时，家长端把 APK push 到 `/data/local/tmp/studyontv-install.apk` 并执行 `pm install -r`，不用再插 U 盘。
+
+> **防卸载说明**：部分 MIUI TV 固件裁剪了系统设备管理员设置页，`dpm set-active-admin` 虽返回成功，界面上可能仍显示未开启。这类 ROM 只能靠 ADB 设置，且不保证所有版本都生效——这是 ROM 限制，不是 App bug。
+
+### 步骤 5：日常使用
+
+- 电视正常答题、看时长；
+- 改设置、临时遥控、重装 APK，都用手机家长端完成；
+- 二维码和下载页都指向固定 Release，后续更新不会导致旧资料失效。
+
+---
+
+## 仓库里的分支与标签
+
+你在仓库页面看到的 "1 branch / 2 tags" 是 Git 的两个不同概念：
+
+| 名称 | 类型 | 含义 |
+|---|---|---|
+| `main` | 分支（branch） | 唯一的主开发线，所有改动都 push 到这里，它会一直往前走 |
+| `en-build` | 标签（tag） | 英文版 APK 的发布快照，绑定 Release "QuizFirst (debug APKs)"，指向构建时的那次提交 |
+| `cotest-build` | 标签（tag） | Co-Test 版 APK 的发布快照，绑定 Release "QuizFirst Co-Test APKs" |
+
+**branch 与 tag 的区别：**
+
+- 分支是一条会继续移动的线，适合持续开发；
+- 标签是打在某个提交上的固定书签，适合标记发布版本。用户下载 Release 时拿到的就是 tag 对应的那份代码打出来的 APK；
+- 日常开发只用 `main`，不用新建分支；更新 APK 时 GitHub Actions 会把新产物挂到 `en-build` 这个 tag / Release 上，tag 名字不变，下载链接也不变。
+
+> 你看到的 "brash" 应该是 **branch**（分支）的拼写；GitHub 页面上的 "1 branch" 就是指 `main`。
+
+---
+
 ## 构建
 
 ### 方式一：GitHub Actions（推荐）
 
-`.github/workflows/build-english-apk.yml` 会自动构建两个版本并发布到 `en-build` Release。
+`.github/workflows/build-english-apk.yml` 会自动构建**三个**版本并发布到 `en-build` Release。
 
-- **触发方式**：向 `main` 分支 push，或在 Actions 页面手动运行 **Build English APK (TV + Mobile)**
-- **产物**：
-  - `StudyOnTV-EN-TV-debug.apk` —— 电视 / 电视盒子 / 投影仪
-  - `StudyOnTV-EN-Mobile-debug.apk` —— 手机 / 平板
+- **触发方式**：向 `main` 分支 push（纯文档改动会跳过构建），或在 Actions 页面手动运行 **Build English APK (TV + Mobile + Parent)**
+- **产物**（挂在 Release `en-build`）：
+  - `QuizFirst-TV.apk` —— 电视 / 电视盒子 / 投影仪
+  - `QuizFirst-Mobile.apk` —— 手机 / 平板
+  - `QuizFirst-Parent.apk` —— 家长端，也是电视二维码的下载地址
 
-两个都是 **debug 包**：不需要签名密钥，包名带 `.debug` 后缀，可以和官方正式包共存安装。
+三个都是 **debug 包**：不需要签名密钥，包名带 `.debug` 后缀，可以和官方正式包共存安装。
 
 ### 方式二：本地构建
 
@@ -90,22 +179,24 @@ cd parent-ui
 npm ci
 npm run build
 
-# 2. 构建两个 debug APK
+# 2. 构建 TV / Mobile / Parent 三个 debug APK
 cd ../app/native
-gradle assembleTvDebug assembleMobileDebug --no-daemon
+gradle assembleTvDebug assembleMobileDebug :parent:assembleDebug --no-daemon
 
 # 产物位置
 #   app/build/outputs/apk/tv/debug/app-tv-debug.apk
 #   app/build/outputs/apk/mobile/debug/app-mobile-debug.apk
+#   parent/build/outputs/apk/debug/parent-debug.apk
 ```
 
 ---
 
 ## 安装
 
-1. 把 APK 拷到 U 盘，或直接在设备上下载
+1. 把 TV APK 拷到 U 盘，或直接在设备上下载
 2. 侧载安装（电视可用 `adb install`，或用设备上的文件管理器）
-3. 如果设备上已装了**同包名但签名不同**的版本（比如官方正式包），必须先卸载，否则会报 `INSTALL_FAILED_UPDATE_INCOMPATIBLE`
+3. 手机安装 `QuizFirst-Parent.apk`，按上面的「完整流程」扫码连接电视并修权限
+4. 如果设备上已装了**同包名但签名不同**的版本（比如官方正式包），必须先卸载，否则会报 `INSTALL_FAILED_UPDATE_INCOMPATIBLE`
 
 > 实测三个主力 APK 加起来仅 22 MB 左右，U 盘容量不用纠结。
 
@@ -132,6 +223,8 @@ docs/ENGLISH-ONLY.md        英文化审计清单（改了什么、留了什么�
 1. **源码硬编码中文** —— 见上文，约 1.75 万字符，需按模块分批搬进 `strings.xml`。建议顺序：先 `UpdateActivity` / `OnboardingActivity` 等必经页面，再后台服务层提示语
 2. **蒲公英（PGY）appKey 仍是上游的** —— 上游发布新版本时可能误提示更新，建议换成自己的或移除
 3. **题库市场仍指向 `chadyi/StudyOnTV-banks`** —— 该仓库内容是中文题库，正式发布前需处理
+4. **防卸载在部分 MIUI TV 上受限** —— 系统设备管理员设置页被裁剪，ADB 设置可能不显示在界面上，不能保证所有固件生效
+5. **U 盘商业化需授权** —— 上游为 PERSONAL USE ONLY，商业售卖前须联系原作者取得授权（见下方许可）
 
 ---
 
