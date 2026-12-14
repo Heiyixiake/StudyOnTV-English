@@ -153,7 +153,7 @@ object TvProvisioner {
             code.contains("INSTALL_FAILED_OLDER_SDK") ->
                 "Android version too low for installation"
             code.contains("INSTALL_FAILED_USER_RESTRICTED") || trimmed.contains("SecurityException", ignoreCase = true) ->
-                "Installation was blocked. Allow "Install via ADB" in Developer Options, or install via USB drive"
+                "Installation was blocked. Allow 'Install via ADB' in Developer Options, or install via USB drive"
             code.isNotEmpty() -> "Installation failed ($code)"
             trimmed.isNotEmpty() -> "Install failed: ${trimmed.lines().last().take(120)}"
             else -> "No install response. Check the device screen for a confirmation dialog"
