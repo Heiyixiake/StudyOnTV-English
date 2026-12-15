@@ -43,17 +43,17 @@ open class MainActivity : Activity() {
         // 进程被杀 / 升级后先恢复上次遗留的媒体流静音，避免电视一直无声（issue #116）。
         // 放在配置检查之前：即使还没完成设置，也不该让整机保持静音。
         MediaPause.recover(this)
-        if (!AdminAuth.configured(this)) {
-            startActivity(Intent(this, ParentActivity::class.java)); finish(); return
+        // First-run flow (USB / retail): the QR setup chooser is ALWAYS the first
+        // screen. It explains how to install the Parent app and offers explicit
+        // choices (scan / configure permissions / study only). No password is
+        // required just to start studying — a parent password is optional and is
+        // only set later from the Parent app or Parent Settings.
+        if (!Prefs.setupQrSeen(this)) {
+            Prefs.setSetupQrSeen(this, true)
+            startActivity(Intent(this, SetupQrActivity::class.java)); finish(); return
         }
         if (!Prefs.onboarded(this)) {
-            // Show the parent-app QR setup page once on first run (USB/retail flow),
-            // then continue to the permission guide.
-            val next = if (!Prefs.setupQrSeen(this)) {
-                Prefs.setSetupQrSeen(this, true)
-                SetupQrActivity::class.java
-            } else OnboardingActivity::class.java
-            startActivity(Intent(this, next)); finish(); return
+            startActivity(Intent(this, OnboardingActivity::class.java)); finish(); return
         }
         if (handleWatchdogRevive(intent)) return
         DeviceRuntime.ensure(this)

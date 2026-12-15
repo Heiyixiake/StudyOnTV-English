@@ -18,14 +18,20 @@ import android.widget.Toast
 /**
  * First-run setup screen for the USB / retail flow.
  *
- * Shows a QR code that opens the Parent app download (GitHub Release, fixed URL),
- * a short 3-step guide, and two focusable options:
- *   - "Scan & install Parent app" (highlighted, opens the download URL on device)
- *   - "Skip, configure permissions" (continues to the original permission guide)
+ * FIRST screen on a fresh install (before any password prompt). It gives three
+ * explicit, remote-focusable choices so the user is never dropped straight into
+ * a quiz or an unexplained password field:
+ *   1. "Scan to install the Parent app" (highlighted, opens the download URL)
+ *   2. "Set up permissions on this TV" (continues to the permission guide)
+ *   3. "Just start studying" (study-only mode, no password / no permissions)
  *
  * The QR is rendered by a small WebView using the bundled qrcode.min.js. If the
  * device has no WebView (stripped TV firmware), we degrade to a tappable text link.
- * UI is native (TvUi) so remote / D-pad navigation always works.
+ * No admin password is needed here — a password is optional and is only set later
+ * from the Parent app or Parent Settings.
+ *
+ * UI is native (TvUi) so remote / D-pad navigation always works, and all title
+ * sizes are scaled to the screen width so nothing is clipped on large TVs.
  */
 class SetupQrActivity : Activity() {
     companion object {
@@ -38,6 +44,16 @@ class SetupQrActivity : Activity() {
 
     private val tv get() = DeviceBridge.isTv(this)
     private fun dp(v: Int) = TvUi.dp(this, v)
+    /** Scale title sizes down on narrower screens so headings never clip on any TV. */
+    private fun titleSize(base: Float): Float {
+        val w = resources.configuration.screenWidthDp
+        return when {
+            w >= 1600 -> base
+            w >= 1200 -> base * 0.86f
+            w >= 900 -> base * 0.72f
+            else -> base * 0.62f
+        }
+    }
 
     override fun attachBaseContext(newBase: android.content.Context) {
         super.attachBaseContext(AppLocale.wrap(newBase))
@@ -51,20 +67,20 @@ class SetupQrActivity : Activity() {
         window.decorView.setBackgroundColor(p.bg)
 
         val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        left.addView(TvUi.text(this, "SETUP · 1 OF 2", if (tv) 15f else 13f, p.text2, true))
-        left.addView(TvUi.text(this, "Install the Parent app", if (tv) 34f else 26f, p.text, true).apply {
+        left.addView(TvUi.text(this, "WELCOME · FIRST TIME SETUP", titleSize(if (tv) 14f else 12f), p.text2, true))
+        left.addView(TvUi.text(this, "Let's set up your TV", titleSize(if (tv) 32f else 25f), p.text, true).apply {
             setLineSpacing(0f, 1.12f)
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         left.addView(TvUi.text(this,
-            "Scan the code with your phone to download the Parent app. " +
-            "Use it to grant permissions and control this TV — no computer needed.",
-            if (tv) 16f else 14f, p.text2).apply { setLineSpacing(0f, 1.3f) },
+            "Choose how you want to continue. No password is needed to start — " +
+            "you can set one later in the Parent app or Parent Settings.",
+            titleSize(if (tv) 15f else 13f), p.text2).apply { setLineSpacing(0f, 1.3f) },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
 
         val steps = listOf(
-            "1. Scan the QR code with your phone camera.",
-            "2. Install the downloaded Parent app (allow unknown sources).",
-            "3. Open it, find this TV, then fix permissions & remote-control."
+            "1. Scan the QR code to install the Parent app on your phone.",
+            "2. Use it to grant permissions and control this TV, no computer needed.",
+            "3. Or skip setup and start studying right away."
         )
         val stepsBox = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -72,17 +88,21 @@ class SetupQrActivity : Activity() {
             background = GradientDrawable().apply { setColor(p.surface); cornerRadius = dp(14).toFloat() }
         }
         steps.forEach { s ->
-            stepsBox.addView(TvUi.text(this, s, if (tv) 14f else 13f, p.text),
+            stepsBox.addView(TvUi.text(this, s, titleSize(if (tv) 13f else 12f), p.text),
                 LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         }
         left.addView(stepsBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(22) })
 
-        val scanBtn = TvUi.button(this, "Open download page", true) { openDownload() }
+        // Three explicit choices — the user always picks before anything auto-starts.
+        val scanBtn = TvUi.button(this, "1  Scan to install Parent app", true) { openDownload() }
             .apply { minHeight = dp(54); minimumHeight = dp(54) }
-        val skipBtn = TvUi.button(this, "Skip for now · set up permissions") { continueToPermissions() }
+        val permBtn = TvUi.button(this, "2  Set up permissions on this TV") { continueToPermissions() }
+            .apply { minHeight = dp(54); minimumHeight = dp(54) }
+        val studyBtn = TvUi.button(this, "3  Just start studying (no setup)") { startStudyOnly() }
             .apply { minHeight = dp(54); minimumHeight = dp(54) }
         left.addView(scanBtn, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(24) })
-        left.addView(skipBtn, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        left.addView(permBtn, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        left.addView(studyBtn, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
 
         // Right: QR code card (WebView) with graceful text fallback
         val right = LinearLayout(this).apply {
@@ -169,6 +189,22 @@ catch(e) { document.getElementById('q').innerText = ${jsString(url)}; }
 
     private fun continueToPermissions() {
         startActivity(Intent(this, OnboardingActivity::class.java))
+        finish()
+    }
+
+    /** Study-only mode: no password, no permission setup, no screen-time lock. */
+    private fun startStudyOnly() {
+        try {
+            DeviceRuntime.store.saveConfig(org.json.JSONObject().put("supervisionEnabled", false))
+            DeviceRuntime.learning.status()
+            Prefs.setOnboarded(this, true)
+            GateService.hideGates()
+            GateService.refreshNow()
+        } catch (_: Throwable) {
+            // Even if supervision init fails, let the user reach the quiz screen.
+            Prefs.setOnboarded(this, true)
+        }
+        startActivity(Intent(this, MainActivity::class.java))
         finish()
     }
 }

@@ -38,9 +38,6 @@ class OnboardingActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (!AdminAuth.configured(this)) {
-            startActivity(Intent(this, ParentActivity::class.java)); finish(); return
-        }
         DeviceRuntime.ensure(this)
         if (tv) requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         val p = TvUi.palette(this)
