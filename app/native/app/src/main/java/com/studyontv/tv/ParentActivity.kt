@@ -174,14 +174,14 @@ class ParentActivity : Activity() {
         // back bar. The in-page "Back to Quiz" button can be scrolled out of
         // view on large TVs; the remote user needs a persistent way out.
         val p = TvUi.palette(this)
-        val shell = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(p.bg) }
+        val pageRoot = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(p.bg) }
         val backBar = TvUi.button(this, getString(R.string.parent_btn_back_quiz), false) { backToQuiz() }
             .apply { minHeight = dp(52); minimumHeight = dp(52) }
-        shell.addView(backBar, LinearLayout.LayoutParams(dp(260), dp(56)).apply {
+        pageRoot.addView(backBar, LinearLayout.LayoutParams(dp(260), dp(56)).apply {
             leftMargin = dp(24); topMargin = dp(12); bottomMargin = dp(8)
         })
-        shell.addView(created, LinearLayout.LayoutParams(-1, 0, 1f))
-        setContentView(shell)
+        pageRoot.addView(created, LinearLayout.LayoutParams(-1, 0, 1f))
+        setContentView(pageRoot)
         backBar.requestFocus()
     }
 
