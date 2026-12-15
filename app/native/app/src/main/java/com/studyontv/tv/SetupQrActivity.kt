@@ -103,6 +103,10 @@ class SetupQrActivity : Activity() {
         left.addView(scanBtn, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(24) })
         left.addView(permBtn, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         left.addView(studyBtn, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        // Always offer a visible way out — remote / D-pad users must never be trapped.
+        val exitBtn = TvUi.button(this, "Exit to TV Home") { exitToHome() }
+            .apply { minHeight = dp(46); minimumHeight = dp(46) }
+        left.addView(exitBtn, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
 
         // Right: QR code card (WebView) with graceful text fallback
         val right = LinearLayout(this).apply {
@@ -190,6 +194,21 @@ catch(e) { document.getElementById('q').innerText = ${jsString(url)}; }
     private fun continueToPermissions() {
         startActivity(Intent(this, OnboardingActivity::class.java))
         finish()
+    }
+
+    /** Leave the app to the TV launcher; also the physical Back key fallback. */
+    private fun exitToHome() {
+        Prefs.setSetupQrSeen(this, true)
+        try {
+            val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(home)
+        } catch (_: Throwable) { }
+        finish()
+    }
+
+    override fun onBackPressed() {
+        exitToHome()
     }
 
     /** Study-only mode: no password, no permission setup, no screen-time lock. */

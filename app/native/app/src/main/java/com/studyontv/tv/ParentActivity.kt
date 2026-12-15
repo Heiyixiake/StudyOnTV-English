@@ -137,8 +137,13 @@ class ParentActivity : Activity() {
                 false
             }
         }
-        if (!setup || changing) column.addView(TvUi.button(this, getString(if (changing) R.string.common_cancel else R.string.parent_btn_back_quiz)) {
-            if (changing) connection() else { startActivity(Intent(this, MainActivity::class.java)); finish() }
+        // Always show a visible way out. In first-time setup there is no
+        // password yet, so users were previously trapped here with no Back.
+        column.addView(TvUi.button(this, getString(
+            if (changing) R.string.common_cancel else R.string.parent_btn_back_quiz
+        )) {
+            if (changing) connection()
+            else { Prefs.setOnboarded(this@ParentActivity, true); startActivity(Intent(this@ParentActivity, MainActivity::class.java)); finish() }
         }, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(12) })
         if (setup && !changing) column.addView(text(getString(if (tv) R.string.parent_setup_tip_tv else R.string.parent_setup_tip_mobile), 14f, TvUi.muted(this)))
         setContentView(ScrollView(this).apply { isFillViewport = true; setBackgroundColor(TvUi.background(this@ParentActivity)); addView(content) })
@@ -165,8 +170,28 @@ class ParentActivity : Activity() {
         created.addJavascriptInterface(DeviceBridge(this, true, created), "SOTVNative")
         web = created
         showingWeb = true
-        setContentView(created)
-        created.requestFocus()
+        // Wrap the WebView in a vertical layout with an ALWAYS-VISIBLE native
+        // back bar. The in-page "Back to Quiz" button can be scrolled out of
+        // view on large TVs; the remote user needs a persistent way out.
+        val p = TvUi.palette(this)
+        val shell = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(p.bg) }
+        val backBar = TvUi.button(this, getString(R.string.parent_btn_back_quiz), false) { backToQuiz() }
+            .apply { minHeight = dp(52); minimumHeight = dp(52) }
+        shell.addView(backBar, LinearLayout.LayoutParams(dp(260), dp(56)).apply {
+            leftMargin = dp(24); topMargin = dp(12); bottomMargin = dp(8)
+        })
+        shell.addView(created, LinearLayout.LayoutParams(-1, 0, 1f))
+        setContentView(shell)
+        backBar.requestFocus()
+    }
+
+    private fun backToQuiz() {
+        startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))
+        finish()
+    }
+
+    override fun onBackPressed() {
+        if (showingWeb) backToQuiz() else super.onBackPressed()
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -181,7 +206,10 @@ class ParentActivity : Activity() {
                 }
                 return super.dispatchKeyEvent(event)
             }
-            if (DeviceBridge.isTv(this)) {
+            // Only forward D-pad/OK to the web page when the WebView itself has
+            // focus. When the native Back bar has focus, let the framework handle
+            // navigation so the remote user can actually press it with OK.
+            if (DeviceBridge.isTv(this) && currentFocus == view) {
                 return remote.handle(view, event) || super.dispatchKeyEvent(event)
             }
         }

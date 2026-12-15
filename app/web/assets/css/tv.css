@@ -594,20 +594,32 @@ html.tv-device .lock-note { font-size: 1.9rem; color: #6E6E6E; margin-top: 3.4re
 .pair-wrap .lock-actions { -webkit-justify-content: flex-start; justify-content: flex-start; }
 html.tv-device .qr-box { width: 42rem; height: 42rem; padding: 3rem; border-radius: 3.2rem; background: #FFFFFF; margin: 0; -webkit-flex-shrink: 0; flex-shrink: 0; -webkit-box-shadow: 0 3rem 8rem rgba(0,0,0,.5); box-shadow: 0 3rem 8rem rgba(0,0,0,.5); }
 html.tv-device .qr-box img, html.tv-device .qr-box canvas { width: 36rem; height: 36rem; }
-/* TV landscape safety: on large TVs a 6rem title + QR can overflow a 100vh
-   screen and get clipped at the top. Keep the page scrollable, cap the title,
-   and reserve top/bottom padding so the heading is never cut off. */
-html.tv-device #screen-pair {
-  -webkit-justify-content: flex-start; justify-content: flex-start;
+/* TV landscape: the pair screen must never clip its heading or hide its
+   buttons. Root cause of the old clipping: .screen.active is a ROW flex
+   container, so justify-content controls the HORIZONTAL axis, while
+   .pair-wrap { align-items:center } centered everything VERTICALLY; when the
+   content is taller than the fixed-height #stage, the top overflowed off
+   screen and could never be scrolled back (negative scrollTop is impossible).
+   Fix: top-align the content, let the screen grow, and make #stage the real
+   scroll container (app-nav.js reveal() already scrolls #stage). */
+html.tv-device #stage {
   overflow-y: auto; overflow-x: hidden;
-  padding-top: 5rem; padding-bottom: 5rem;
+  -webkit-overflow-scrolling: touch;
 }
-html.tv-device .pair-title { font-size: 4.2rem; margin-bottom: 2.8rem; line-height: 1.25; }
+html.tv-device #screen-pair {
+  height: auto; min-height: 100%;
+  -webkit-align-items: flex-start; align-items: flex-start;
+}
+html.tv-device #screen-pair .pair-wrap {
+  -webkit-align-items: flex-start; align-items: flex-start;
+  padding-top: 1rem;
+}
+html.tv-device .pair-title { font-size: 4rem; margin-bottom: 2.4rem; line-height: 1.2; }
 html.tv-device .pair-eyebrow { font-size: 1.8rem; margin-bottom: 1.2rem; }
-html.tv-device .pair-steps { margin-bottom: 3rem; }
-html.tv-device .pair-steps li { font-size: 2.2rem; margin-bottom: 1.8rem; }
-html.tv-device .qr-box { width: 36rem; height: 36rem; }
-html.tv-device .qr-box img, html.tv-device .qr-box canvas { width: 31rem; height: 31rem; }
+html.tv-device .pair-steps { margin-bottom: 2.4rem; }
+html.tv-device .pair-steps li { font-size: 2.1rem; margin-bottom: 1.6rem; line-height: 1.4; }
+html.tv-device .qr-box { width: 32rem; height: 32rem; }
+html.tv-device .qr-box img, html.tv-device .qr-box canvas { width: 27rem; height: 27rem; }
 @media (max-width: 720px), (orientation: portrait) {
   html.tv-device #screen-pair { -webkit-justify-content: flex-start; justify-content: flex-start; overflow-y: auto; padding-top: 8rem; padding-bottom: 5rem; }
   html.tv-device .pair-wrap { -webkit-flex-direction: column; flex-direction: column; -webkit-align-items: stretch; align-items: stretch; -webkit-justify-content: flex-start; justify-content: flex-start; }

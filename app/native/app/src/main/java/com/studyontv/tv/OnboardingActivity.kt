@@ -80,6 +80,10 @@ class OnboardingActivity : Activity() {
         actions.addView(manage, LinearLayout.LayoutParams(-1, -2))
         actions.addView(learn, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(if (tv) 12 else 10) })
         actions.addView(studyOnly, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(if (tv) 12 else 10) })
+        // Visible Back/exit so the remote user is never trapped on this page.
+        val backBtn = TvUi.button(this, getString(R.string.common_back), false) { goBack() }
+            .apply { minHeight = dp(46); minimumHeight = dp(46) }
+        actions.addView(backBtn, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(if (tv) 12 else 10) })
 
         // 右侧：权限列表
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -204,6 +208,17 @@ class OnboardingActivity : Activity() {
     }
 
     /** 免授权纯学习模式：关闭后台时长锁屏，把应用直接当作刷题与艾宾浩斯背诵工具使用。 */
+    /** Back: return to the setup chooser on first run, otherwise go to the quiz. */
+    private fun goBack() {
+        val target = if (!Prefs.onboarded(this)) SetupQrActivity::class.java else MainActivity::class.java
+        startActivity(Intent(this, target))
+        finish()
+    }
+
+    override fun onBackPressed() {
+        goBack()
+    }
+
     private fun completeStudyOnly() {
         DeviceRuntime.store.saveConfig(org.json.JSONObject().put("supervisionEnabled", false))
         DeviceRuntime.learning.status()
