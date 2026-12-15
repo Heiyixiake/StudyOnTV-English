@@ -74,12 +74,12 @@
     <string name="parent_title_change_pwd">Change Admin Password</string>
     <string name="parent_title_set_pwd">Create your parent password</string>
     <string name="parent_title_verify">Parent Verification</string>
-    <string name="parent_desc_set_pwd">There is no default password — choose your own 6–64 character password now. You'll use it to open Parent Settings. Not needed just to watch or study.</string>
+    <string name="parent_desc_set_pwd">There is no default password - choose your own 6-64 character password now. You\'ll use it to open Parent Settings. Not needed just to watch or study.</string>
     <string name="parent_desc_verify">Enter your admin password</string>
     <string name="parent_hint_new_pwd">New password</string>
     <string name="parent_hint_pwd">Admin password</string>
     <string name="parent_hint_confirm_pwd">Re-enter password</string>
-    <string name="parent_err_pwd_mismatch">Password must be 6–64 characters and match in both fields</string>
+    <string name="parent_err_pwd_mismatch">Password must be 6-64 characters and match in both fields</string>
     <string name="parent_btn_verifying">Verifying…</string>
     <string name="parent_btn_save_pwd">Save Password</string>
     <string name="parent_btn_verify_open">Verify &amp; Open Connection Page</string>
