@@ -128,8 +128,8 @@ class SetupQrActivity : Activity() {
 
         val root: View = if (tv || resources.configuration.screenWidthDp >= 840) {
             LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(64), dp(28), dp(64), dp(28))
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.TOP
+                setPadding(dp(64), dp(32), dp(64), dp(32))
                 addView(ScrollView(this@SetupQrActivity).apply {
                     isVerticalScrollBarEnabled = false; clipToPadding = false
                     addView(left)

@@ -31,6 +31,16 @@ class OnboardingActivity : Activity() {
     }
     private val tv get() = DeviceBridge.isTv(this)
     private fun dp(value: Int) = TvUi.dp(this, value)
+    /** Scale heading sizes to screen width so long titles never clip on TVs. */
+    private fun titleSize(base: Float): Float {
+        val w = resources.configuration.screenWidthDp
+        return when {
+            w >= 1600 -> base
+            w >= 1200 -> base * 0.82f
+            w >= 900 -> base * 0.70f
+            else -> base * 0.60f
+        }
+    }
 
     override fun attachBaseContext(newBase: android.content.Context) {
         super.attachBaseContext(AppLocale.wrap(newBase))
@@ -45,10 +55,10 @@ class OnboardingActivity : Activity() {
 
         // 左侧：标题、当前状态、操作
         val intro = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        intro.addView(TvUi.text(this, getString(R.string.onboard_eyebrow), if (tv) 15f else 13f, p.text2, true))
-        intro.addView(TvUi.text(this, getString(R.string.onboard_title), if (tv) 34f else 26f, p.text, true).apply { setLineSpacing(0f, 1.15f) },
+        intro.addView(TvUi.text(this, getString(R.string.onboard_eyebrow), titleSize(if (tv) 14f else 13f), p.text2, true))
+        intro.addView(TvUi.text(this, getString(R.string.onboard_title), titleSize(if (tv) 30f else 26f), p.text, true).apply { setLineSpacing(0f, 1.15f) },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
-        intro.addView(TvUi.text(this, getString(R.string.onboard_subtitle), if (tv) 16f else 14f, p.text2).apply { setLineSpacing(0f, 1.3f) },
+        intro.addView(TvUi.text(this, getString(R.string.onboard_subtitle), titleSize(if (tv) 15f else 14f), p.text2).apply { setLineSpacing(0f, 1.3f) },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16) })
         val status = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
@@ -121,8 +131,11 @@ class OnboardingActivity : Activity() {
         val wide = tv || resources.configuration.screenWidthDp >= 840
         val root: View = if (wide) {
             LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(64), dp(24), dp(64), dp(24))
+                // Align to TOP (not CENTER_VERTICAL): when the title + permission
+                // list exceed the viewport on large TVs, centering pushes the
+                // heading above the screen. TOP + scroll keeps everything reachable.
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.TOP
+                setPadding(dp(64), dp(32), dp(64), dp(32))
                 val left = LinearLayout(this@OnboardingActivity).apply { orientation = LinearLayout.VERTICAL; addView(intro); addView(actions, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(24) }) }
                 addView(ScrollView(this@OnboardingActivity).apply { isVerticalScrollBarEnabled = false; clipToPadding = false; setPadding(dp(4), dp(8), dp(4), dp(8)); addView(left) },
                     LinearLayout.LayoutParams(0, -2, 0.42f))
